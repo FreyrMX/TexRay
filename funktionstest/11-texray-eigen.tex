@@ -1,0 +1,53 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{graphicx}
+\usepackage{wrapfig}
+\usepackage{xcolor}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\setstretch{1.15}
+\usepackage{mathpazo}
+\usepackage{fancyhdr}\usepackage{xcolor}\makeatletter\def\TR@first#1\\#2\TR@end{\def\TRtitel{#1}}\AtBeginDocument{\expandafter\TR@first\@title\\\TR@end\let\TRautor\@author\let\TRdatum\@date}\providecommand\TRletzte{1}\AtBeginDocument{\let\TR@mb\markboth\def\markboth#1#2{\begingroup\let\MakeUppercase\@firstofone\TR@mb{#1}{#2}\endgroup}\let\TR@mr\markright\def\markright#1{\begingroup\let\MakeUppercase\@firstofone\TR@mr{#1}\endgroup}}\def\TRnocaps{\let\MakeUppercase\@firstofone\let\MakeMarkcase\@firstofone\expandafter\let\csname MakeUppercase \endcsname\@firstofone\expandafter\let\csname MakeMarkcase \endcsname\@firstofone}\def\TRflat{\def\\{\@ifstar\TR@nl\TR@nl}\def\TR@nl{\@ifnextchar[\TR@nlo{\space}}\def\TR@nlo[##1]{\space}\let\large\relax\let\Large\relax\let\LARGE\relax\let\huge\relax\let\Huge\relax\let\small\relax\let\footnotesize\relax\let\normalsize\relax\let\bfseries\relax\let\newline\space}\AtEndDocument{\clearpage\immediate\write\@auxout{\string\gdef\string\TRletzte{\the\numexpr\value{page}-1\relax}}}\newcommand\TRn{\the\numexpr\value{page}-0\relax}\newcommand\TRm{\the\numexpr\TRletzte-0\relax}\newcommand\TRnr{\ifnum\value{page}<1\relax\else{\normalsize\relax Seite~\TRn~von~\TRm}\fi}\newcommand\TRkf{\small\itshape\color[HTML]{1565C0}\relax }\@ifundefined{chapter}{\renewcommand\sectionmark[1]{\markright{\ifnum\c@secnumdepth>\z@\thesection\quad\fi#1}}\renewcommand\subsectionmark[1]{}\renewcommand\subsubsectionmark[1]{}\def\TRkap{\rightmark}}{\renewcommand\chaptermark[1]{\markboth{#1}{}}\def\TRkap{\leftmark}}\makeatother\ifdim\headheight<15pt\addtolength{\topmargin}{-\dimexpr15pt-\headheight\relax}\setlength{\headheight}{15pt}\fi\let\TRhr\headrule\renewcommand\headrule{\ifnum\value{page}=1 \else\TRhr\fi}\let\TRfr\footrule\renewcommand\footrule{\ifnum\value{page}=1 \else\TRfr\fi}\pagestyle{fancy}\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[L]{{\TRkf \ifnum\value{page}=1 \else {\TRflat\TRtitel}\fi}}\fancyhead[R]{{\TRkf \ifnum\value{page}=1 \else {\TRnocaps\TRkap}\fi}}\fancyfoot[L]{{\TRkf \ifnum\value{page}=1 \else {\TRflat\def\and{\unskip, }\TRautor}\fi}}\fancyfoot[R]{{\TRkf \ifnum\value{page}=1 \else \TRnr\fi}}\fancypagestyle{plain}{\fancyhf{}\renewcommand{\headrulewidth}{0.4pt}\renewcommand{\footrulewidth}{0pt}\fancyhead[L]{{\TRkf \ifnum\value{page}=1 \else {\TRflat\TRtitel}\fi}}\fancyhead[R]{{\TRkf \ifnum\value{page}=1 \else {\TRnocaps\TRkap}\fi}}\fancyfoot[L]{{\TRkf \ifnum\value{page}=1 \else {\TRflat\def\and{\unskip, }\TRautor}\fi}}\fancyfoot[R]{{\TRkf \ifnum\value{page}=1 \else \TRnr\fi}}} % TexRay-KF {"kopf":["{titel}","","{kapitel}"],"fuss":["{autor}","",""],"erste":"leer","ersteKopf":["","",""],"ersteFuss":["","",""],"linieKopf":true,"linieFuss":false,"stil":{"gr":"small","art":"it","farbe":"#1565C0"},"nr":{"pos":"fr","fmt":"seitenm","ab":1,"gr":"normalsize","art":"","farbe":""},"logo":null}
+\setlength{\emergencystretch}{3em} % TexRay: keine Zeilen über den Rand
+\setlength{\parindent}{0pt} % TexRay: Absätze wie in Word (ohne Einzug)
+\usepackage{eso-pic}\usepackage{zref-savepos}\makeatletter\newcounter{TR@ov}\def\TR@ov#1#2#3#4#5#6{\stepcounter{TR@ov}\edef\TR@n{TRov\arabic{TR@ov}}\ifvmode\else\par\fi\zsavepos{\TR@n}\edef\TR@x{\the\numexpr\zposx{\TR@n}\ifx l#2\else\ifx c#2+\textwidth/2\else+\textwidth\fi\fi+\dimexpr#3cm\relax\relax}\edef\TR@y{\the\numexpr\zposy{\TR@n}-\dimexpr#4cm+\parskip+.3\baselineskip\relax\relax}\edef\TR@a{\ifx l#2tl\else\ifx c#2t\else tr\fi\fi}\edef\TR@do{\expandafter\noexpand\csname AddToShipoutPicture#1\endcsname*{\noexpand\setlength\noexpand\unitlength{1sp}\noexpand\put(\TR@x,\TR@y){\noexpand\makebox(0,0)[\TR@a]{\noexpand\includegraphics[\unexpanded{#5}]{\unexpanded{#6}}}}}}\TR@do}\newcommand\TRhinten{\TR@ov{BG}}\newcommand\TRvorne{\TR@ov{FG}}\makeatother
+\makeatletter\DeclareRobustCommand{\TRemoji}[1]{{\suppressfontnotfounderror=1\font\TRemojifont="Segoe UI Emoji" at \f@size pt\relax\ifx\TRemojifont\nullfont\else\TRemojifont\fi#1}}\makeatother
+\makeatletter\AtBeginDocument{\@ifpackageloaded{wrapfig}{\newcount\TR@wfp\newdimen\TR@wfe\newif\ifTR@wfo\let\TR@wfput\WF@putfigmaybe\def\WF@putfigmaybe{\ifinner\global\TR@wfofalse\else\global\TR@wfotrue\fi\TR@wfput}\let\TR@wfstart\WF@startwrapping\def\WF@startwrapping{\TR@wfstart\ifTR@wfo\global\TR@wfp\c@page\global\TR@wfe\pagetotal\global\advance\TR@wfe\c@WF@wrappedlines\baselineskip\global\advance\TR@wfe-\baselineskip\fi}\let\TR@wfpar\WF@mypar\def\WF@mypar{\TR@wfpar\ifTR@wfo\ifnum\c@WF@wrappedlines>\@ne\TR@wfchk\fi\fi}\def\TR@wfchk{\ifnum\c@page>\TR@wfp\TR@wfend\else\@tempdima\TR@wfe\advance\@tempdima-\pagetotal\advance\@tempdima\baselineskip\advance\@tempdima-1sp\@tempcnta\@tempdima\divide\@tempcnta\baselineskip\@tempdimb\pagegoal\advance\@tempdimb-\pagetotal\@tempcntb\@tempdimb\divide\@tempcntb\baselineskip\ifnum\@tempcntb<\@tempcnta\@tempcnta\@tempcntb\fi\ifnum\@tempcnta<\@ne\TR@wfend\else\advance\@tempcnta\@ne\global\c@WF@wrappedlines\@tempcnta\fi\fi}\def\TR@wfend{\global\c@WF@wrappedlines\z@\WF@finale}\everydisplay\expandafter{\the\everydisplay\aftergroup\TR@wfdisp}\def\TR@wfdisp{\ifTR@wfo\ifnum\c@WF@wrappedlines>\@ne\ifhmode\par\edef\TR@wfps{\the\parskip}\parskip\z@\noindent\parskip\TR@wfps\relax\ifnum\c@WF@wrappedlines>\@ne\ifx\WF@pspars\@empty\global\@@parshape\c@WF@wrappedlines\WF@ps\WF@noil\fi\else\global\@@parshape\z@\fi\fi\fi\fi}}{}}\makeatother
+\makeatletter\newcommand{\hlc}[2]{\begingroup\def\TR@hlc{#1}\TR@hlm#2$\TR@nil$\TR@hlend\endgroup}\def\TR@nilm{\TR@nil}\def\TR@hlm#1$#2$#3\TR@hlend{\TR@hlw#1 \TR@hlend\def\TR@tmp{#2}\ifx\TR@tmp\TR@nilm\else\TR@hlbox{$#2$}\TR@hlm#3\TR@hlend\fi}\def\TR@hlbox#1{{\setlength{\fboxsep}{0pt}\colorbox[HTML]{\TR@hlc}{\strut#1}}}\def\TR@hlgap{\leaders\hbox{{\color[HTML]{\TR@hlc}\vrule\@height\ht\strutbox\@depth\dp\strutbox}}\hskip\fontdimen2\font\@plus\fontdimen3\font\@minus\fontdimen4\font\relax}\def\TR@hlw#1 #2\TR@hlend{\if\relax\detokenize{#1}\relax\else\TR@hlbox{#1}\fi\if\relax\detokenize{#2}\relax\else\TR@hlgap\TR@hlw#2\TR@hlend\fi}\makeatother
+\ifdefined\XeTeXrevision\makeatletter\begingroup\catcode`\~=13\gdef\TR@one#1#2#3{#1}\gdef\TR@two#1#2#3{#2}\gdef\TR@three#1#2#3{#3}\gdef\TR@uc{\ifincsname\expandafter\TR@two\else\expandafter\TR@ucb\fi}\gdef\TR@ucb{\ifx\protect\@typeset@protect\expandafter\TR@one\else\expandafter\TR@three\fi}\def\DeclareUnicodeCharacter#1#2{\begingroup\lccode`\~="#1\relax\lccode`\!="#1\relax\lowercase{\endgroup\def\TR@a{~}\def\TR@n{!}}\expandafter\xdef\TR@a{\noexpand\TR@uc{\unexpanded{#2}}{\TR@n}{\unexpanded\expandafter{\expandafter\noexpand\TR@a}}}\global\catcode"#1=13\relax\xdef\TR@ucl{\unexpanded\expandafter{\TR@ucl}\noexpand\TR@ucc{"#1}}}\gdef\TR@ucl{}\input{t1enc.dfu}\input{ts1enc.dfu}\DeclareUnicodeCharacter{2026}{\textellipsis}\endgroup\gdef\TR@ucXII#1{\global\catcode#1=12\relax}\gdef\TR@ucXIII#1{\global\catcode#1=13\relax}\ifdefined\AddToHook\AddToHook{begindocument/before}{\let\TR@ucc\TR@ucXII\TR@ucl}\AddToHook{begindocument/end}{\let\TR@ucc\TR@ucXIII\TR@ucl\@ifpackageloaded{siunitx}{\DeclareSIPrefix\micro{\mbox{\textmu}}{-6}}{}}\fi\makeatother\fi % TexRay: Umlaute, „Anführungszeichen“, –, € usw. mit T1-Schriften
+
+\title{Funktionstest 11: TexRay-eigene Funktionen}
+\author{Testperson}
+\date{\today}
+
+\begin{document}
+\maketitle
+\par\vspace{\baselineskip} % TexRay: Leerzeilen
+\section{TexRay-eigene Funktionen}\label{sec:texray-eigene-funktionen}
+Markiert: \hlc{FFF59D}{gelb hinterlegter Text mit $x^2$ darin} und normaler Text. \\ % TexRay: Zeilenumbruch
+Zweite Zeile direkt darunter (Enter = neue Zeile).
+\par\vspace{2\baselineskip} % TexRay: Leerzeilen
+
+Nach zwei leeren Zeilen. Emoji im Text: \TRemoji{🙂} und \TRemoji{🎉}.
+\section{Bilder hinter und vor dem Text}
+\TRhinten{c}{0}{0}{width=4cm}{bild.png}
+Dieser Text liegt über einem Bild im Hintergrund.
+\TRvorne{r}{-1}{0.5}{width=2cm,angle=10}{bild.png}
+Und hier liegt ein Bild über dem Text.
+\par\vspace{\baselineskip} % TexRay: Leerzeilen
+\begin{wrapfigure}{l}{0.3\textwidth}
+  \centering
+  \includegraphics[width=0.28\textwidth]{bild.png}
+  \caption{Links umflossen}
+\end{wrapfigure}
+Text neben dem Bild. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.
+\[
+  a^2 + b^2 = c^2
+\]
+Weiter neben dem Bild nach einer Formel. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+\newpage
+\section{Zweite Seite}
+Hier sieht man Kopf- und Fusszeile mit Seitenzahl.
+\end{document}

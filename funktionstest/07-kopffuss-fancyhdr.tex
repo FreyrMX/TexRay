@@ -1,0 +1,27 @@
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{fancyhdr}
+\usepackage{lastpage}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{Funktionstest}
+\fancyhead[R]{\leftmark}
+\fancyfoot[C]{Seite \thepage\ von \pageref{LastPage}}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\title{Funktionstest 7a: Kopf- und Fusszeile (fancyhdr von Hand)}
+\author{TexRay-Test}
+\date{\today}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\section{Erste Seite}
+Die Titelseite hat keinen Kopf. Ab hier mit Kopfzeile.
+\newpage
+\section{Zweite Seite}
+Kopfzeile links «Funktionstest», rechts der Abschnitt, unten «Seite x von y».
+\end{document}

@@ -1,0 +1,29 @@
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage[version=4]{mhchem}
+\usepackage{chemfig}
+
+\title{Funktionstest 10: Chemie}
+\author{TexRay-Test}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{mhchem}
+Wasser \ce{H2O}, Schwefelsäure \ce{H2SO4}, Ionen \ce{Na+} und \ce{SO4^2-}, Reaktion \ce{2H2 + O2 -> 2H2O}, Gleichgewicht \ce{N2 + 3H2 <=> 2NH3}, Isotop \ce{^{14}_{6}C}.
+In einer Formel: $\ce{CO2} + \ce{H2O}$.
+
+\section{chemfig}
+Ethanol: \chemfig{H_3C-CH_2-OH}
+
+Benzol:
+\chemfig{*6((=O)-N(-CH_3)-*5(-N=-N(-CH_3)-=)--(=O)-N(-H_3C)-)}
+
+\setchemfig{atom sep=2em}
+\schemestart
+  \chemfig{A}\arrow\chemfig{B}
+\schemestop
+\end{document}

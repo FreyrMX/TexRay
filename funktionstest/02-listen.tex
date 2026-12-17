@@ -1,0 +1,83 @@
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+\usepackage{amsmath}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+
+\title{Funktionstest 2: Listen}
+\author{TexRay-Test}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Aufzählungen}
+\begin{itemize}
+  \item Erster Punkt
+  \item Zweiter Punkt mit Formel $a^2 + b^2 = c^2$
+  \item Dritter Punkt
+  \begin{itemize}
+    \item Zweite Ebene A
+    \item Zweite Ebene B
+    \begin{itemize}
+      \item Dritte Ebene
+    \end{itemize}
+  \end{itemize}
+  \item[$\star$] Eigenes Zeichen
+  \item[--] Gedankenstrich als Zeichen
+\end{itemize}
+
+\section{Nummerierte Listen}
+\begin{enumerate}
+  \item Eins
+  \item Zwei
+  \begin{enumerate}
+    \item Zwei-a
+    \item Zwei-b
+  \end{enumerate}
+  \item Drei\label{item:drei}
+\end{enumerate}
+Verweis auf Punkt~\ref{item:drei}.
+
+\subsection{Mit enumitem}
+\begin{enumerate}[label=(\alph*)]
+  \item Buchstabe a
+  \item Buchstabe b
+\end{enumerate}
+\begin{enumerate}[label=\Roman*., start=4]
+  \item Römisch vier
+  \item Römisch fünf
+\end{enumerate}
+\begin{itemize}[noitemsep]
+  \item Eng
+  \item gesetzt
+\end{itemize}
+
+\section{Beschreibungen}
+\begin{description}
+  \item[Apfel] Eine Frucht.
+  \item[Birne] Noch eine Frucht.
+  \item[Langer Begriff mit Leerzeichen] Erklärung dazu.
+\end{description}
+
+\section{Listen mit Inhalt}
+\begin{enumerate}
+  \item Ein Punkt mit abgesetzter Formel:
+  \[
+    \int_0^1 x^2 \, dx = \frac{1}{3}
+  \]
+  und Text danach.
+  \item Ein Punkt mit zwei Absätzen.
+
+  Zweiter Absatz im selben Punkt.
+  \item Ein Punkt mit Bild:
+    \begin{center}
+        \includegraphics[width=0.3\linewidth]{bild.png}
+        \captionof{figure}{Bild in einer Liste}
+        \label{fig:liste}
+    \end{center}
+\end{enumerate}
+\end{document}

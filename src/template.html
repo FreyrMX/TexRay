@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TexRay – LaTeX schreiben ohne Code-Gefühl</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>/*KATEX*/</style>
+<style>/*APPCSS*/</style>
+</head>
+<body class="booting">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="tr-skull" viewBox="751 950 1505 1206"><g transform="translate(0.000000,3000.000000) scale(0.100000,-0.100000)"
+fill="currentColor" stroke="none">
+<path d="M10685 20144 c-27 -8 -74 -18 -104 -24 -29 -5 -63 -16 -75 -23 -11
+-8 -32 -17 -46 -20 -14 -3 -72 -49 -129 -101 -57 -53 -112 -98 -122 -101 -11
+-4 -19 -10 -19 -15 0 -5 -10 -12 -22 -15 -13 -4 -52 -26 -88 -50 -56 -36 -148
+-91 -214 -127 -10 -5 -35 -19 -55 -31 -20 -11 -52 -29 -71 -39 -19 -10 -42
+-22 -50 -27 -20 -12 -106 -56 -275 -140 -298 -147 -480 -231 -504 -231 -9 0
+-31 -9 -49 -20 -18 -11 -38 -20 -45 -20 -6 0 -34 -12 -62 -25 -27 -14 -55 -25
+-62 -25 -6 0 -24 -6 -40 -14 -15 -8 -58 -29 -95 -46 -37 -17 -70 -35 -73 -40
+-4 -6 -13 -10 -21 -10 -28 0 -232 -127 -334 -209 -79 -63 -166 -159 -235 -259
+-49 -71 -135 -244 -135 -271 0 -12 -7 -36 -16 -53 -14 -28 -36 -185 -36 -258
+0 -81 22 -240 36 -267 9 -18 16 -45 16 -60 0 -15 9 -43 20 -61 11 -18 20 -42
+20 -53 0 -11 9 -37 19 -57 11 -20 24 -48 30 -62 6 -14 22 -43 35 -65 13 -22
+30 -51 38 -65 36 -63 47 -79 107 -155 108 -137 163 -194 256 -270 116 -94 164
+-126 310 -210 107 -62 136 -80 209 -128 10 -6 34 -24 54 -39 19 -16 38 -28 42
+-28 14 0 138 -126 171 -175 19 -27 48 -77 64 -110 27 -56 28 -65 28 -195 -1
+-101 -5 -144 -16 -166 -8 -16 -20 -54 -26 -85 -12 -58 -47 -156 -61 -174 -5
+-5 -11 -27 -15 -47 -4 -21 -13 -43 -21 -49 -8 -6 -17 -29 -20 -50 -4 -21 -13
+-44 -20 -50 -8 -6 -14 -17 -14 -23 0 -11 -80 -183 -100 -216 -5 -8 -23 -42
+-40 -75 -36 -71 -105 -179 -215 -339 -155 -225 -178 -279 -173 -415 3 -84 3
+-84 41 -114 l37 -31 188 23 c162 20 199 22 277 12 182 -22 283 -57 330 -113
+35 -42 32 -79 -10 -124 -19 -20 -49 -66 -66 -103 -54 -113 -52 -181 7 -249 25
+-30 43 -42 63 -42 14 0 35 -6 46 -14 11 -7 41 -16 67 -20 25 -4 52 -13 58 -21
+7 -8 28 -17 49 -21 20 -4 52 -15 71 -25 19 -10 58 -28 85 -40 117 -52 323
+-179 433 -266 30 -24 57 -43 61 -43 10 0 78 -63 204 -187 132 -130 218 -226
+288 -318 29 -38 78 -102 108 -140 31 -39 65 -82 76 -97 11 -15 54 -70 95 -124
+120 -155 290 -396 290 -411 0 -4 7 -14 15 -23 18 -20 105 -188 105 -203 0 -8
+20 -56 49 -115 3 -7 24 -23 46 -34 22 -11 47 -25 55 -30 8 -4 26 -14 40 -21
+77 -38 90 -55 128 -177 38 -120 49 -150 100 -260 31 -68 82 -173 92 -190 5 -8
+11 -22 15 -30 19 -46 101 -168 184 -275 112 -143 286 -293 426 -368 136 -72
+365 -146 455 -147 25 0 61 -5 80 -10 19 -6 102 -17 183 -25 82 -8 153 -18 159
+-21 5 -3 71 -12 146 -20 75 -7 182 -20 237 -28 55 -9 119 -16 142 -16 23 0 70
+-6 105 -14 35 -8 104 -17 153 -21 50 -3 124 -13 165 -20 41 -8 116 -17 165
+-20 50 -4 126 -13 170 -20 70 -13 233 -30 375 -40 25 -2 77 -8 115 -14 39 -6
+104 -11 146 -11 42 0 116 -7 165 -16 49 -8 135 -19 192 -24 56 -5 119 -14 140
+-20 20 -6 78 -14 127 -20 95 -9 235 -32 350 -56 39 -8 111 -21 160 -30 171
+-30 364 -71 445 -95 36 -11 76 -19 90 -19 14 0 51 -9 83 -20 31 -11 69 -20 84
+-20 16 -1 46 -9 68 -20 22 -11 52 -19 67 -20 15 0 50 -9 78 -20 28 -11 61 -20
+73 -20 12 -1 40 -9 62 -20 22 -11 54 -19 70 -20 17 0 39 -6 50 -14 11 -7 37
+-16 59 -19 21 -3 62 -15 90 -25 28 -11 67 -25 86 -32 113 -39 220 -79 247 -94
+18 -9 42 -16 53 -16 12 0 33 -9 47 -20 14 -11 35 -20 45 -20 11 0 32 -6 46
+-14 15 -8 54 -27 87 -41 33 -15 80 -36 105 -47 25 -12 59 -27 75 -34 17 -7 56
+-24 87 -38 31 -14 63 -26 71 -26 8 0 34 -9 58 -20 24 -11 60 -20 79 -20 19 0
+55 -7 79 -16 133 -46 753 -46 863 0 21 9 48 16 60 16 28 0 148 35 206 61 23
+10 48 19 54 19 6 0 29 9 52 19 23 11 68 32 101 47 83 39 161 87 265 166 85 65
+225 201 259 251 9 14 34 49 56 78 44 58 79 127 149 293 15 35 36 129 53 241 3
+22 6 87 7 145 1 99 0 105 -20 108 -15 2 -49 -24 -120 -92 -83 -80 -104 -95
+-131 -96 -40 0 -60 34 -79 135 -13 67 -37 105 -66 105 -6 0 -29 -21 -52 -47
+-150 -174 -195 -193 -194 -83 1 84 -19 240 -36 285 -8 22 -15 53 -16 68 0 39
+-27 87 -48 87 -35 -1 -70 -45 -151 -190 -23 -41 -46 -82 -52 -90 -5 -8 -16
+-30 -25 -49 -22 -48 -94 -141 -109 -141 -8 0 -22 15 -34 33 -16 26 -21 57 -26
+152 -9 157 -28 215 -70 215 -19 0 -83 -67 -125 -129 -57 -85 -139 -151 -189
+-151 -47 0 -52 44 -38 330 4 74 2 173 -3 220 -5 47 -14 132 -19 190 -13 140
+-31 204 -60 208 -18 3 -29 -13 -77 -115 -53 -112 -89 -185 -126 -254 -55 -102
+-227 -279 -272 -279 -39 0 -51 24 -36 73 7 23 18 83 26 132 7 50 18 117 24
+150 16 82 9 327 -9 348 -18 22 -46 7 -66 -36 -8 -18 -43 -71 -77 -119 -35 -49
+-76 -107 -93 -130 -120 -171 -198 -258 -232 -258 -30 0 -40 39 -23 89 7 21 14
+119 17 242 5 195 4 207 -16 247 -30 60 -57 57 -107 -11 -45 -61 -272 -324
+-325 -377 -39 -40 -155 -130 -167 -130 -4 -1 -25 -9 -47 -20 -22 -11 -51 -19
+-64 -20 -28 0 -89 63 -97 100 -3 14 -12 43 -21 65 -32 85 -86 421 -90 565 -3
+139 -18 239 -42 293 -12 26 -25 47 -29 47 -10 0 -109 -105 -129 -138 -10 -15
+-34 -48 -56 -74 -21 -26 -48 -67 -61 -90 -23 -43 -59 -62 -68 -36 -3 7 -1 60
+4 118 5 58 8 147 6 198 -3 86 -5 95 -28 112 -14 11 -31 20 -38 20 -19 0 -76
+-66 -125 -144 -61 -100 -126 -178 -145 -174 -32 6 -41 119 -28 384 8 144 7
+162 -9 177 -9 9 -22 17 -29 17 -22 0 -101 -101 -112 -144 -6 -26 -85 -116
+-101 -116 -16 0 -73 68 -73 88 0 9 -7 26 -15 36 -8 11 -15 32 -15 46 0 14 -9
+43 -20 65 -11 22 -20 48 -20 58 0 19 -5 30 -54 139 -14 31 -26 60 -26 63 0 3
+-14 24 -32 46 -41 51 -67 50 -141 -1 -31 -22 -66 -40 -76 -40 -35 0 -119 50
+-164 98 -73 76 -135 160 -156 212 -6 14 -15 32 -20 40 -5 8 -49 96 -97 195
+-49 99 -104 207 -123 240 -35 61 -106 153 -128 168 -7 4 -19 14 -26 22 -23 22
+-123 65 -154 65 -15 1 -53 9 -83 20 -30 11 -72 19 -92 20 -21 0 -60 9 -88 20
+-28 11 -61 20 -73 20 -13 0 -27 4 -32 9 -6 5 -41 26 -80 46 -38 21 -77 44 -86
+51 -8 8 -18 14 -21 14 -8 0 -150 96 -203 138 -5 4 -77 61 -160 127 -82 66
+-159 127 -171 135 -11 8 -72 53 -135 100 -101 76 -142 104 -214 148 -48 29
+-227 112 -241 112 -9 0 -28 6 -42 14 -45 25 -161 57 -246 68 -145 21 -525 10
+-638 -17 -35 -9 -47 24 -25 69 9 17 27 56 41 86 44 99 151 188 316 265 41 20
+92 45 112 55 20 11 42 20 49 20 6 0 31 9 55 20 24 11 64 29 88 40 24 11 52 20
+63 20 10 0 28 7 39 15 10 8 37 19 59 25 22 6 54 17 70 24 43 19 122 45 180 60
+28 7 60 18 72 24 12 7 33 12 46 12 14 0 42 7 62 16 21 8 71 22 112 30 41 7 82
+18 91 23 9 4 44 11 77 14 34 4 77 13 98 22 20 8 54 15 76 15 21 0 72 7 113 15
+76 16 322 43 438 49 36 2 115 6 175 11 199 13 679 -40 865 -96 36 -10 79 -19
+95 -19 17 0 59 -9 95 -20 36 -11 75 -20 88 -20 45 0 145 -49 176 -87 30 -37
+31 -40 36 -173 l5 -135 27 -3 c19 -2 30 3 38 17 6 12 17 21 25 21 8 0 20 10
+26 22 7 13 17 28 23 35 6 6 22 28 36 49 14 20 35 48 48 61 l23 25 24 -22 c26
+-24 33 -53 40 -159 6 -85 8 -91 39 -91 15 0 38 19 69 54 26 30 47 59 47 65 0
+5 23 37 50 70 40 49 57 61 79 61 26 0 30 -4 40 -47 20 -93 40 -218 38 -242 -1
+-13 5 -28 14 -34 14 -8 27 -2 69 33 29 24 62 60 75 80 13 21 49 65 81 99 65
+70 97 79 102 26 1 -16 7 -49 12 -71 5 -23 10 -132 11 -243 1 -174 3 -203 16
+-208 30 -12 155 147 235 297 62 118 86 150 112 150 19 0 27 -9 41 -47 27 -78
+34 -138 34 -339 1 -233 5 -241 75 -159 26 30 72 92 103 137 30 46 63 92 73
+103 10 11 24 31 30 45 6 14 21 41 33 61 12 20 41 71 65 112 24 43 52 79 63 82
+27 9 64 -26 80 -72 6 -19 17 -47 25 -61 8 -15 14 -37 14 -49 0 -12 8 -44 19
+-70 10 -26 21 -76 24 -110 4 -34 13 -81 22 -105 8 -23 15 -57 15 -75 0 -38 19
+-54 34 -29 6 10 28 41 49 69 20 28 37 60 37 73 0 12 7 27 15 34 8 7 17 28 21
+49 4 20 15 50 25 67 11 17 19 38 19 46 0 23 26 41 49 33 22 -7 23 -9 40 -120
+6 -38 16 -90 21 -115 5 -25 15 -106 21 -180 7 -74 14 -153 16 -175 2 -22 7
+-94 11 -160 8 -135 17 -147 69 -100 67 61 173 191 173 211 0 4 6 15 14 23 18
+21 106 189 106 203 0 6 9 29 19 52 11 23 32 73 47 111 14 39 33 79 40 90 8 11
+14 29 14 40 0 11 8 31 17 45 9 13 19 39 22 58 13 76 71 67 83 -12 3 -26 12
+-54 19 -62 6 -8 17 -65 23 -127 10 -100 13 -112 30 -112 18 0 53 59 101 170 7
+17 25 56 39 87 14 31 26 62 26 67 0 6 9 28 20 48 11 21 20 45 20 53 0 8 6 27
+14 42 8 15 17 41 21 59 4 17 16 50 26 73 10 22 19 54 19 69 0 15 7 41 15 57 9
+16 18 51 22 77 8 61 41 114 68 111 12 -2 29 -22 46 -56 15 -30 32 -59 38 -65
+6 -6 11 -20 11 -30 0 -10 7 -33 15 -50 18 -40 40 -129 82 -327 16 -78 28 -110
+42 -110 20 0 181 291 181 327 0 7 9 30 20 50 11 21 20 48 20 61 0 13 7 36 14
+51 8 15 18 51 22 80 4 28 11 54 17 58 14 8 45 -35 58 -82 6 -22 20 -67 29
+-100 51 -168 75 -344 90 -657 0 -5 8 -8 18 -8 17 0 36 31 121 200 53 104 72
+149 107 262 8 25 22 52 30 58 7 7 14 21 14 32 0 10 8 38 19 61 10 23 29 69 41
+102 50 127 75 175 92 175 35 0 47 -40 55 -190 8 -142 9 -145 31 -148 18 -3 35
+9 68 45 44 48 94 131 94 156 0 8 9 22 20 32 11 10 20 27 20 38 0 26 47 80 77
+89 17 5 31 0 53 -18 44 -38 66 -82 79 -159 22 -129 25 -140 43 -143 22 -4 60
+38 88 98 12 25 26 52 31 60 5 8 17 31 25 50 33 72 67 90 84 43 6 -16 15 -37
+22 -48 6 -11 15 -38 19 -60 33 -182 48 -232 67 -210 20 24 80 190 91 252 4 24
+15 51 23 60 8 10 18 26 21 36 10 27 50 37 150 37 99 0 108 3 126 37 13 25 -1
+219 -18 251 -5 10 -14 51 -20 92 -6 41 -17 93 -25 115 -9 22 -15 54 -16 71 0
+17 -8 55 -19 85 -10 31 -22 75 -26 100 -4 24 -14 53 -21 64 -8 11 -14 33 -14
+50 0 17 -9 48 -20 70 -11 22 -20 48 -20 60 0 11 -9 34 -20 50 -11 17 -20 41
+-20 55 0 14 -7 36 -16 49 -9 13 -21 42 -26 64 -5 23 -15 49 -22 57 -7 8 -23
+40 -35 70 -35 87 -111 237 -168 334 -29 49 -53 91 -53 93 0 3 -17 30 -38 61
+-21 32 -52 77 -67 102 -101 157 -367 449 -515 566 -71 56 -197 144 -206 144
+-2 0 -28 16 -59 35 -30 20 -63 38 -73 42 -9 3 -24 12 -32 18 -8 7 -44 25 -80
+40 -63 26 -96 41 -191 84 -25 12 -52 21 -60 21 -8 0 -27 9 -44 20 -16 11 -39
+20 -50 20 -11 0 -38 9 -60 20 -22 11 -47 19 -55 20 -9 0 -24 6 -35 14 -11 7
+-38 16 -60 20 -21 4 -52 14 -68 23 -16 8 -50 18 -75 23 -26 5 -67 15 -92 24
+-25 8 -79 25 -120 36 -41 12 -102 30 -135 41 -33 10 -73 19 -90 19 -16 1 -48
+8 -70 16 -22 8 -62 19 -90 23 -50 9 -153 32 -230 52 -22 6 -78 17 -125 24 -47
+8 -101 19 -120 24 -35 11 -159 34 -275 52 -33 6 -89 16 -125 24 -36 8 -101 19
+-145 24 -44 6 -113 17 -153 26 -40 8 -93 15 -117 15 -24 0 -75 7 -114 15 -61
+13 -202 29 -351 40 -25 2 -83 8 -130 14 -98 12 -247 27 -405 42 -60 5 -148 14
+-195 19 -47 6 -137 15 -200 20 -63 6 -160 17 -215 25 -55 8 -147 20 -205 25
+-58 5 -121 14 -140 20 -19 5 -48 10 -65 10 -16 0 -91 11 -165 24 -74 14 -164
+30 -200 35 -87 14 -166 30 -215 42 -22 6 -67 15 -100 21 -33 6 -76 17 -95 24
+-19 8 -57 19 -85 23 -27 5 -68 16 -90 25 -22 8 -51 15 -65 16 -14 0 -38 7 -54
+15 -16 8 -47 18 -70 22 -22 3 -59 14 -81 24 -22 10 -54 19 -71 19 -17 0 -37 6
+-43 14 -6 8 -33 17 -59 21 -26 4 -58 13 -72 20 -14 7 -44 17 -65 20 -22 4 -57
+16 -77 26 -21 11 -45 19 -55 19 -11 0 -36 9 -58 20 -22 11 -50 20 -62 20 -13
+0 -40 9 -60 20 -21 11 -44 20 -51 20 -7 0 -50 18 -94 40 -45 22 -86 40 -90 40
+-5 0 -45 18 -89 40 -45 22 -87 40 -94 40 -7 0 -18 6 -24 14 -7 8 -26 18 -43
+22 -17 3 -45 15 -62 25 -17 10 -42 19 -56 19 -14 0 -51 9 -83 20 -45 16 -82
+20 -184 20 -71 0 -146 -5 -168 -11 -22 -6 -73 -15 -113 -21 -65 -9 -77 -8
+-122 11 -49 21 -120 65 -130 80 -20 30 -276 221 -296 221 -6 0 -17 6 -23 14
+-7 8 -24 17 -39 21 -15 3 -49 17 -77 29 -103 48 -124 56 -145 56 -12 0 -34 6
+-48 14 -24 13 -127 32 -292 56 -30 5 -300 8 -600 8 -444 1 -554 -2 -595 -14z
+m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
+-267 6 -33 15 -67 19 -75 5 -9 14 -63 20 -120 6 -58 16 -121 21 -140 5 -19 14
+-168 19 -330 5 -162 16 -358 24 -435 8 -77 18 -181 21 -232 3 -51 12 -111 20
+-134 8 -23 15 -57 15 -76 0 -18 9 -51 20 -73 11 -22 20 -50 20 -62 0 -22 6
+-44 59 -208 12 -36 21 -75 21 -87 0 -13 8 -49 19 -80 44 -137 60 -382 33 -514
+-24 -113 -63 -171 -157 -234 -51 -34 -139 -75 -161 -75 -12 0 -41 -7 -65 -16
+-32 -13 -89 -18 -214 -21 -149 -4 -188 -1 -313 20 -78 14 -153 32 -165 40 -12
+7 -34 17 -48 20 -39 10 -125 95 -148 147 -51 112 -14 277 99 450 16 25 33 52
+37 60 6 13 37 57 181 259 18 25 44 62 58 81 13 19 42 60 64 90 33 46 94 145
+129 210 39 74 51 102 51 117 0 11 5 24 11 30 6 6 20 56 30 110 25 139 12 340
+-32 462 -38 109 -57 133 -121 161 -50 22 -61 22 -198 16 -80 -4 -174 -10 -210
+-15 -98 -12 -377 15 -425 42 -16 9 -37 17 -46 17 -25 0 -80 46 -111 92 -23 35
+-28 54 -28 104 0 50 5 67 28 99 56 78 198 209 302 278 30 20 72 49 93 64 66
+48 437 243 462 243 6 0 24 7 40 16 102 54 242 82 261 53z m2164 -9 c34 -11 70
+-20 79 -20 25 0 106 -44 160 -88 119 -94 199 -248 231 -447 6 -38 16 -96 22
+-128 13 -70 5 -425 -12 -480 -6 -21 -17 -86 -25 -145 -13 -105 -26 -167 -47
+-227 -6 -16 -15 -52 -20 -80 -6 -27 -19 -68 -29 -91 -11 -23 -19 -50 -19 -60
+0 -11 -9 -36 -20 -57 -11 -20 -20 -42 -20 -48 0 -6 -16 -38 -36 -72 -20 -34
+-56 -111 -81 -172 -39 -94 -44 -117 -40 -160 6 -60 50 -133 85 -142 13 -3 86
+-3 161 1 l138 7 26 -35 c61 -79 18 -170 -110 -235 -62 -31 -155 -29 -222 5
+-28 14 -51 29 -51 34 0 5 -8 11 -18 14 -20 7 -182 160 -182 173 0 19 -268 281
+-325 317 -33 21 -72 47 -87 57 -15 11 -32 19 -38 19 -6 0 -25 7 -43 16 -17 10
+-66 20 -107 25 -97 10 -178 41 -210 82 -23 28 -25 40 -25 122 0 100 8 121 63
+169 20 17 49 43 66 59 17 15 34 27 38 27 4 0 23 21 43 46 32 43 35 52 35 116
+0 45 -6 80 -17 101 -25 50 -63 205 -63 262 0 29 7 74 15 101 8 27 17 78 21
+114 3 36 14 91 25 123 10 31 19 67 19 80 0 12 9 48 20 80 11 31 20 64 20 73 0
+9 9 58 21 108 43 192 49 223 55 277 4 31 10 62 14 69 13 21 75 28 256 29 146
+1 181 -2 234 -19z m1775 -399 c33 -11 78 -24 100 -29 90 -21 143 -34 205 -52
+90 -26 146 -40 205 -52 28 -5 64 -16 81 -23 18 -8 49 -17 70 -20 22 -4 63 -15
+92 -26 29 -10 60 -19 70 -19 9 0 30 -7 46 -15 16 -8 47 -18 70 -21 22 -4 55
+-14 71 -22 17 -8 44 -19 60 -23 17 -4 62 -20 100 -34 39 -15 88 -33 110 -41
+44 -16 55 -21 135 -57 30 -13 66 -30 80 -36 14 -6 32 -15 40 -20 8 -6 49 -29
+90 -52 78 -44 106 -63 168 -115 20 -17 45 -35 54 -40 27 -15 153 -166 187
+-224 97 -167 96 -163 96 -345 0 -114 -4 -167 -13 -183 -8 -13 -20 -47 -27 -77
+-24 -90 -134 -301 -210 -401 -43 -57 -225 -238 -256 -255 -14 -8 -46 -27 -70
+-44 -55 -37 -138 -71 -192 -80 -23 -4 -67 -13 -97 -21 -60 -16 -437 -19 -525
+-4 -27 4 -86 13 -130 19 -82 12 -238 43 -310 62 -107 28 -132 36 -162 52 -18
+9 -37 17 -43 17 -30 0 -183 82 -311 167 -65 43 -183 162 -219 221 -10 16 -23
+33 -29 36 -6 4 -11 15 -11 24 0 9 -7 31 -16 47 -20 37 -44 154 -44 215 0 70
+25 181 50 225 27 45 85 123 110 145 39 34 170 210 210 280 53 94 71 154 98
+325 17 108 -18 314 -74 426 -15 30 -10 40 36 68 42 25 32 25 105 2z m5112
+-632 c15 -6 55 -17 88 -24 66 -15 144 -39 190 -60 144 -64 373 -183 405 -208
+8 -7 26 -18 40 -25 29 -14 39 -20 129 -81 196 -133 369 -281 428 -368 72 -104
+93 -138 93 -149 0 -6 9 -23 21 -38 26 -33 23 -80 -6 -84 -11 -1 -36 6 -55 17
+-61 34 -314 157 -435 211 -22 10 -74 34 -115 53 -41 19 -102 47 -135 61 -33
+15 -82 39 -110 54 -27 14 -81 42 -120 60 -38 19 -77 38 -85 43 -8 5 -26 15
+-40 21 -14 7 -43 24 -65 38 -22 15 -66 41 -98 58 -31 18 -84 54 -118 80 -33
+26 -71 54 -83 62 -33 23 -85 70 -143 130 -103 105 -110 118 -92 152 11 20 17
+21 144 15 73 -4 146 -12 162 -18z m-2119 -493 c53 -28 119 -86 148 -131 48
+-75 45 -241 -6 -322 -33 -51 -178 -163 -213 -163 -7 0 -25 -9 -42 -20 -16 -11
+-36 -20 -43 -20 -7 0 -25 -9 -40 -20 -18 -14 -44 -21 -77 -22 -44 -1 -52 3
+-76 31 -59 71 -96 285 -69 402 32 142 73 207 168 265 55 34 183 34 250 0z"/>
+</g>
+</symbol></svg>
+<div id="pkgload" class="pkgload" hidden>
+  <div class="pl-card">
+    <div class="pl-head"><span class="pl-title"></span><button class="pl-min" title="Im Hintergrund weiterladen">–</button></div>
+    <ul class="pl-list"></ul>
+    <div class="pl-foot"><span class="pl-sum"></span><button class="pl-done primary" hidden>Fertig</button></div>
+  </div>
+</div>
+<div class="app">
+  <header class="top">
+    <div class="topbar">
+    <div class="brand">
+      <button class="logo" id="logo-btn" title="Startseite"><svg class="skull" aria-hidden="true"><use href="#tr-skull"/></svg></button>
+      <input id="meta-name" class="docname web-only" spellcheck="false" aria-label="Dokumentname">
+      <div class="filebox desk-only"><span id="file-name">Unbenannt</span><span id="file-state" class="file-state"></span></div>
+    </div>
+    <div class="group desk-only filegroup">
+      <button id="btn-new" class="tbtn ico" title="Neues Projekt"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.8h6.5L15 6.3v10.9H5z"/><path d="M11.5 2.8v3.5H15M10 9.5v5M7.5 12h5"/></svg></button>
+      <button id="btn-open" class="tbtn ico" title="Öffnen (Strg+O)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 6V15.5h13.5l1.5-6.5H5.5L4 15.5"/><path d="M2.8 6V4.5h5l1.5 1.5h6v3"/></svg></button>
+      <button id="btn-save" class="tbtn ico" title="Speichern (Strg+S)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h9.5L16.5 6v11H4z"/><path d="M7 3v4h6V3M7 17v-5h7v5"/></svg></button>
+    </div>
+      <nav class="rtabs" role="tablist">
+        <button class="rtab rtab-file" id="btn-file" title="Datei: Neu, Öffnen, Exportieren, Einstellungen">Datei</button>
+        <button class="rtab on" data-tab="start">Start</button>
+        <button class="rtab" data-tab="insert">Einfügen</button>
+        <button class="rtab" data-tab="page">Seite</button>
+        <button class="rtab" data-tab="doc">Dokument</button>
+      </nav>
+      <div class="spacer"></div>
+    <div class="right">
+      <label class="top-lang" title="Sprache der App"><svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M2.5 10h15M10 2.5c2.2 2.3 3.2 4.8 3.2 7.5s-1 5.2-3.2 7.5c-2.2-2.3-3.2-4.8-3.2-7.5s1-5.2 3.2-7.5z"/></svg><select class="lang-select" aria-label="Sprache der App"></select></label>
+      <div class="seg" role="tablist">
+        <button id="m-write" class="on">Schreiben</button>
+        <button id="m-code">Code</button>
+      </div>
+      <button id="show-tex" class="ghost web-only">LaTeX-Datei</button>
+      <button id="btn-pane" class="ghost desk-only paneb" title="PDF-Ansicht ein/aus"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.8" y="3.5" width="14.4" height="13" rx="1.5"/><path d="M10.5 3.5v13M12.8 7h2.5M12.8 9.8h2.5M12.8 12.6h2.5"/></svg></button>
+      <button id="btn-pdf" class="primary desk-only" title="PDF erstellen (Strg+Enter)">PDF erstellen</button>
+    </div>
+    </div>
+    <div class="ribbon">
+      <div class="rpanel tools" data-panel="start">
+      <div class="group">
+        <button class="dd" data-menu="m-para" title="Absatzformat">Absatz <span class="caret">▾</span></button>
+      </div>
+      <div class="group">
+        <button data-act="bold" class="ico" title="Fett (Strg+B)"><b>F</b></button>
+        <button data-act="italic" class="ico" title="Kursiv (Strg+I)"><i style="font-family:var(--serif)">K</i></button>
+        <button data-act="underline" class="ico" title="Unterstrichen (Strg+U)"><u>U</u></button>
+        <button data-act="strike" class="ico" title="Durchgestrichen"><s>S</s></button>
+        <button data-act="sup" class="ico" title="Hochgestellt">x<sup>2</sup></button>
+        <button data-act="sub" class="ico" title="Tiefgestellt">x<sub>2</sub></button>
+      </div>
+      <div class="group">
+        <button class="ico dd" data-menu="m-color" title="Schriftfarbe"><span class="acolor">A</span><span class="caret">▾</span></button>
+        <button class="ico dd" data-menu="m-hl" title="Markieren – Klick: Markier-Modus (Text überstreichen), ▾: Farbe wählen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M11.5 3.5l5 5-6.5 6.5H5v-5z"/><path d="M4 17.5h12" stroke-width="2.6" class="hlbar"/></svg><span class="caret">▾</span></button>
+        <button class="ico dd" data-menu="m-size" title="Schriftgrösse"><span class="aa">Aa</span><span class="caret">▾</span></button>
+        <button class="ico dd" data-menu="m-align" title="Ausrichtung"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" ><path d="M3 5h14M5 9h10M3 13h14M6 17h8"/></svg><span class="caret">▾</span></button>
+      </div>
+      <div class="group">
+        <button data-act="list" class="ico" title="Aufzählung">•≡</button>
+        <button data-act="enum" class="ico" title="Nummerierte Liste">1≡</button>
+      </div>
+      <div class="group">
+        <button data-act="joinlines" class="ico" title="Zeilenumbrüche entfernen: markierte Zeilen (oder den Absatz beim Cursor) zu einem Absatz verbinden – z.B. nach dem Einfügen aus einem PDF"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10M3 9h6M3 15h14"/><path d="M13 5c3 0 4 2 4 4s-1.5 3-4 3H9"/><path d="M11 10l-2 2 2 2"/></svg></button>
+      </div>
+      </div>
+      <div class="rpanel tools" data-panel="insert" hidden>
+        <div class="group">
+          <button data-act="math" class="lbl" title="Formel im Text (Strg+M)"><span class="mi">x²</span> Formel</button>
+          <button data-act="mathblock" class="lbl" title="Formelblock (Strg+Shift+M)"><span class="mi">∫</span> Formelblock</button>
+        </div>
+        <div class="group">
+          <button data-act="table" class="lbl" title="Tabelle einfügen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="1.5"/><path d="M3 8.5h14M3 12.3h14M8 4v12M12.5 4v12"/></svg> Tabelle</button>
+          <button data-act="image" class="lbl" title="Bild einfügen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.5" cy="8.3" r="1.4"/><path d="M4 15l4.2-4.2 3 3 2-2L17 15"/></svg> Bild</button>
+          <button id="btn-sig" class="lbl" title="Unterschrift mit Stift, Finger oder Maus zeichnen und einfügen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 13.5c2-3.5 3.6-7.5 2.6-8s-2 4.6-.6 7c1 1.6 2.6-2.4 3.6-2.6s.6 2.6 1.8 2.4 1.6-2.2 2.6-2.2.8 1.6 2 1.6"/><path d="M3 17h14"/></svg> Unterschrift</button>
+          <button id="btn-draw" class="lbl" title="Mit Stift, Touchpad oder Maus direkt ins Dokument zeichnen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 2.5l3 3-8 8H5.5v-3z"/><path d="M3 17.5c2.5-1.6 4.5.8 7 0s3.5-1.8 7-.6"/></svg> Zeichnen</button>
+        </div>
+        <div class="group">
+          <button data-act="link" class="lbl" title="Link (Strg+K)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-1 1M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l1-1"/></svg> Link</button>
+          <button data-act="footnote" class="lbl" title="Fussnote"><span class="fn-ico">¹</span> Fussnote</button>
+          <button class="lbl dd" data-menu="m-emoji" title="Emoji einfügen (auch mit Windows-Taste + Punkt)"><span class="emo-ico">🙂</span> Emoji <span class="caret">▾</span></button>
+          <button id="btn-ref" class="lbl" title="Verweis auf eine Überschrift, Abbildung oder Tabelle"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 14L14 6M8 6h6v6"/></svg> Verweis</button>
+        </div>
+        <div class="group">
+          <button data-act="maketitle" class="lbl" title="Titelblock am Anfang einfügen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3" width="13" height="14" rx="1.5"/><path d="M6.5 7h7M8 10h4"/></svg> Titelblock</button>
+          <button data-act="toc" class="lbl" title="Inhaltsverzeichnis einfügen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h1M7.5 5h8.5M4 9h1M7.5 9h8.5M4 13h1M7.5 13h8.5M4 17h1"/></svg> Inhaltsverzeichnis</button>
+          <button data-act="newpage" class="lbl" title="Seitenumbruch: der Text danach beginnt auf einer neuen Seite (Strg+Enter)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h10v5H5zM5 17.5h10v-5H5z"/><path d="M3 10h2.5M8.5 10h3M14.5 10H17" /></svg> Seitenumbruch</button>
+        </div>
+      </div>
+      <div class="rpanel" data-panel="page" hidden>
+        <label class="rf" title="LaTeX-Standard: 10 pt"><span>Schriftgrösse</span><input id="pg-size" type="number" min="6" max="40" step="0.5" list="pg-size-list" style="width:66px" title="Grundschrift des ganzen Dokuments in pt – Wert wählen oder eintippen (6 bis 40)"><datalist id="pg-size-list"><option value="8"></option><option value="9"></option><option value="10"></option><option value="11"></option><option value="12"></option><option value="13"></option><option value="14"></option><option value="16"></option><option value="18"></option><option value="20"></option></datalist><span>pt</span></label>
+        <label class="rf"><span>Schriftart</span><select id="pg-font"><option value="">Computer Modern (LaTeX)</option><option value="lmodern">Latin Modern</option><option value="times">Times</option><option value="palatino">Palatino</option><option value="charter">Charter</option><option value="bookman">Bookman</option><option value="newcent">New Century Schoolbook</option><option value="utopia">Utopia</option><option value="libertine">Linux Libertine</option><option value="garamond">EB Garamond</option><option value="sans">Helvetica (ohne Serifen)</option><option value="avant">Avant Garde (ohne Serifen)</option><option value="cmsans">Computer Modern Sans</option><optgroup label="Microsoft (Windows)"><option value="mstimes">Times New Roman</option><option value="msarial">Arial</option><option value="mscalibri">Calibri</option><option value="mscambria">Cambria</option><option value="msgeorgia">Georgia</option><option value="msverdana">Verdana</option></optgroup></select></label>
+        <label class="rf"><span>Zeilenabstand</span><select id="pg-spacing"><option value="">Einfach</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">Doppelt</option></select></label>
+        <label class="rf rf-check" title="An: Enter beginnt im PDF eine neue Zeile (wie Word). Aus: einzelne Zeilenwechsel sind ein Leerzeichen (klassisches LaTeX)."><input type="checkbox" id="pg-enter"> <span>Enter = neue Zeile</span></label>
+        <label class="rf rf-check" title="Rote Wellenlinie unter Tippfehlern – Rechtsklick auf das Wort zeigt Vorschläge"><input type="checkbox" id="pg-spell"> <span>Rechtschreibung prüfen</span></label>
+        <label class="rf rf-check" title="Beim Tippen: &quot; und ' werden zu den Anführungszeichen der Dokumentsprache, -> wird zum Pfeil →, «- » oder «1. » am Zeilenanfang beginnt eine Liste. Die Rücktaste direkt danach macht es rückgängig."><input type="checkbox" id="pg-auto"> <span>Autokorrektur</span></label>
+        <button class="rbtn" id="btn-quotes" title="Gerade Anführungszeichen (&quot; und ') im ganzen Dokument in die richtigen der Dokumentsprache umwandeln: „…“, «…» oder “…”, Apostroph ’">„ “ Anführungszeichen korrigieren</button>
+        <label class="rf"><span>Papierformat</span><select id="pg-paper"><option value="a4">A4</option><option value="a5">A5</option><option value="b5">B5</option><option value="letter">US Letter</option><option value="legal">US Legal</option></select></label>
+        <label class="rf"><span>Seitenlage</span><select id="pg-orient"><option value="portrait">Hochformat</option><option value="landscape">Querformat</option></select></label>
+        <label class="rf"><span>Seitenränder</span><select id="pg-margin"><option value="">LaTeX-Standard (breit)</option><option value="2cm">Schmal (2 cm)</option><option value="2.5cm">Normal (2,5 cm)</option><option value="3cm">Breit (3 cm)</option><option value="custom">Eigene Ränder</option></select></label>
+        <button class="rbtn dd" data-menu="m-margins" title="Jeden Rand einzeln einstellen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="1"/><rect x="6" y="6" width="8" height="8" stroke-dasharray="2 1.6"/></svg> Ränder anpassen <span class="caret">▾</span></button>
+        <button class="rbtn" id="btn-kf" title="Kopf- und Fusszeile, Seitenzahlen, Logo"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.2"/><path d="M6.5 5h7M6.5 15h3M12.5 15h1"/><path d="M6.5 8.5h7M6.5 11h7" opacity=".45"/></svg> Kopf- &amp; Fusszeile</button>
+      </div>
+      <div class="rpanel" data-panel="doc" hidden>
+        <label class="rf rf-wide"><span>Titel</span><input id="meta-title"></label>
+        <label class="rf"><span>Autor</span><input id="meta-author" placeholder="Dein Name"></label>
+        <label class="rf rf-narrow"><span>Datum</span><input id="meta-date"></label>
+        <label class="rf" title="Sprache des Dokuments (Silbentrennung, Datum, „Inhaltsverzeichnis“ …)"><span>Dokumentsprache (PDF)</span><select id="meta-lang"><option value="de">Deutsch</option><option value="de-CH">Deutsch (Schweiz)</option><option value="en">Englisch</option></select></label>
+        <label class="rf"><span>Art</span><select id="meta-cls"><option value="article">Artikel</option><option value="report">Bericht</option><option value="scrartcl">KOMA-Artikel</option></select></label>
+        <button class="rbtn dd" data-menu="m-preamble" title="Eigene Befehle in der Präambel">Präambel <span class="caret">▾</span></button>
+        <button class="rbtn dd" data-menu="m-pkgs" title="Automatisch eingebundene Pakete">Pakete <span class="caret">▾</span></button>
+        <button id="btn-docx" class="rbtn desk-only" title="Als Word-Datei (.docx) exportieren"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px"><path d="M5 2.5h7l3 3v12H5z"/><path d="M7.3 9l1.2 5 1.5-4 1.5 4 1.2-5"/></svg> Word (.docx)</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="side">
+    <section id="pj-files" class="pj desk-only">
+      <div class="pj-head">
+        <button id="pj-switch" class="pj-switch" title="Projekt wechseln"><span id="pj-name">Projekt</span><span class="caret">▾</span></button>
+        <span class="sp"></span>
+        <button id="pj-new-file" class="pj-btn" title="Neue Datei"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h6.5L15 6v11.5H5z"/><path d="M10 9v6M7 12h6"/></svg></button>
+        <button id="pj-new-folder" class="pj-btn" title="Neuer Ordner"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 5.5v10h15V7.5H9.5L8 5.5z"/><path d="M10 9.3v4.4M7.8 11.5h4.4"/></svg></button>
+        <button id="pj-upload" class="pj-btn" title="Dateien hochladen (Bilder, .bib …)"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13V3.5M6.5 7L10 3.5 13.5 7M3.5 13v3.5h13V13"/></svg></button>
+      </div>
+      <div id="pj-root" class="tr-root" title="Klicken: neue Dateien landen auf oberster Ebene">Projektdateien</div>
+      <ul id="pj-tree" class="tree"></ul>
+    </section>
+    <section>
+      <h3>Gliederung</h3>
+      <ol id="outline" class="outline"></ol>
+    </section>
+    <section>
+      <h3>Hinweise <span id="hint-count" class="badge"></span></h3>
+      <ul id="hints" class="hints"></ul>
+    </section>
+    <button id="reset-sample" class="link">Beispieldokument wiederherstellen</button>
+  </aside>
+
+  <main class="stage">
+    <div id="update-banner" class="update-banner" hidden>
+      <div class="ub-text"><div class="ub-title" id="upd-title"></div><div class="ub-notes" id="upd-notes"></div></div>
+      <button id="upd-later" class="ghost">Später</button>
+      <button id="upd-install" class="primary">Jetzt aktualisieren</button>
+    </div>
+    <div id="notice-banner" class="update-banner notice-banner" hidden>
+      <span class="nb-ico" aria-hidden="true">📣</span>
+      <div class="ub-text" id="nb-text"></div>
+      <button id="nb-close" class="ghost">Schliessen</button>
+    </div>
+    <div class="paper" id="editor"></div>
+    <div id="page-info" class="page-info desk-only"><span class="zoom-ctl"><button id="zoom-out" title="Verkleinern (Strg + Minus)">−</button><button id="zoom-val" title="Zoom zurücksetzen (Strg + 0)">100 %</button><button id="zoom-in" title="Vergrössern (Strg + Plus, oder Strg + Mausrad)">+</button></span><button id="wc-info" class="wc-info" title="Wörter zählen – Klick zeigt Details und Einstellungen"></button><span id="page-info-text">Seiten werden berechnet …</span><button id="live-toggle" class="pi-toggle" title="Seitenumbrüche automatisch berechnen, während du schreibst">Live an</button></div>
+  </main>
+
+  <section class="pdfpane desk-only">
+    <div class="pdf-resize" id="pdf-resize" title="Ziehen, um die Breite zu ändern (Doppelklick: zurücksetzen)"></div>
+    <div class="pdfbar">
+      <span id="pdf-status" class="pdf-status">Noch kein PDF. Drücke „PDF erstellen“ oder Strg+S.</span>
+      <button id="btn-log" class="mini">Protokoll</button>
+      <button id="btn-extern" class="mini">Extern öffnen</button>
+    </div>
+    <iframe id="pdf-frame" title="PDF-Vorschau"></iframe>
+    <pre id="pdf-log" class="pdf-log"></pre>
+  </section>
+</div>
+
+
+<div id="m-about" class="menu m-form" hidden>
+  <div class="about-name">TexRay</div>
+  <div class="about-ver" id="about-version">Online-Prototyp</div>
+  <div class="about-ver about-inst" id="about-inst" hidden></div>
+  <div class="m-label lang-label">Sprache der App</div>
+  <select class="lang-select lang-select-big" aria-label="Sprache der App"></select>
+  <button id="btn-design" class="rbtn about-design"><span class="ad-sw"></span>Design</button>
+  <div class="desk-only about-upd">
+    <button id="btn-check-update" class="rbtn">Nach Updates suchen</button>
+    <button id="btn-check-pre" class="rbtn" title="Vorabversionen sind zum Testen da und können noch Fehler haben. Von selbst angeboten werden sie nur, wenn unten «Vorabversionen automatisch anbieten» eingeschaltet ist.">Vorabversion suchen</button>
+    <div id="upd-status" class="m-note"></div>
+    <label class="about-check"><input type="checkbox" id="set-pre-auto"> Vorabversionen automatisch anbieten (zum Testen, kann noch Fehler haben)</label>
+    <div class="m-note" id="pre-auto-note" hidden>Vom TexRay-Team als Tester eingetragen.</div>
+  </div>
+  <label class="about-check"><input type="checkbox" id="set-stats"> Anonyme Fehlerstatistik senden (nur Zähler und Fehlerarten, ohne Inhalte und ohne Installationsnummer)</label>
+</div>
+<div id="m-margins" class="menu m-form" hidden>
+  <div class="m-label">Seitenränder in cm</div>
+  <div id="pg-mbox" class="mbox">
+    <label>oben<input id="pg-mt" type="number" step="0.1" min="0" max="10"></label>
+    <label>unten<input id="pg-mb" type="number" step="0.1" min="0" max="10"></label>
+    <label>links<input id="pg-ml" type="number" step="0.1" min="0" max="10"></label>
+    <label>rechts<input id="pg-mr" type="number" step="0.1" min="0" max="10"></label>
+  </div>
+  <div class="m-note">Graue Werte = LaTeX-Standard. Eine Änderung stellt auf „Eigene Ränder“ um.</div>
+</div>
+<div id="m-preamble" class="menu m-form" hidden>
+  <div class="m-label">Eigene Präambel-Zeilen</div>
+  <textarea id="meta-extra" rows="7" spellcheck="false" placeholder="z.B. \newcommand{\R}{\mathbb{R}}"></textarea>
+  <div class="m-note">Pakete und Befehle, die TexRay nicht automatisch ergänzt.</div>
+</div>
+<div id="m-pkgs" class="menu m-form m-pkgs" hidden>
+  <div class="m-label">Automatisch eingebunden</div>
+  <ul id="pkgs" class="pkgs"></ul>
+  <div class="m-label m-label2">Eigene Pakete</div>
+  <ul id="own-pkgs" class="pkgs own"></ul>
+  <div class="m-label m-label2">Paket hinzufügen</div>
+  <div class="pkg-add2">
+    <div class="pkg-tools"><button id="pkg-all" type="button">Alle auswählen</button><span id="pkg-count" class="pkg-count"></span></div>
+    <div id="pkg-list" class="pkg-list" role="group" aria-label="Pakete"></div>
+    <details id="pkg-adv" class="pkg-adv"><summary>Anderes Paket (Name eingeben)</summary>
+      <label class="pkg-row"><span>Name des Pakets</span><input id="pkg-name" spellcheck="false" autocomplete="off" placeholder="z.B. siunitx"></label>
+      <label class="pkg-row"><span>Optionen (für Fortgeschrittene, darf leer bleiben)</span><input id="pkg-opts" spellcheck="false" autocomplete="off" placeholder="z.B. hidelinks"></label>
+      <div class="m-note">Jedes Paket aus dem LaTeX-Archiv (CTAN) – TexRay lädt es herunter und meldet, ob es geklappt hat.</div>
+    </details>
+    <button id="pkg-add" class="primary">Hinzufügen und laden</button>
+  </div>
+  <div id="pkg-msg" class="pkg-msg"></div>
+</div>
+<div id="m-para" class="menu" hidden>
+  <button class="mi-row" data-act="h1"><span class="m-h1">Abschnitt</span></button>
+  <button class="mi-row" data-act="h2"><span class="m-h2">Unterabschnitt</span></button>
+  <button class="mi-row" data-act="h3"><span class="m-h3">Unterunterabschnitt</span></button>
+  <button class="mi-row" data-act="p">Normaler Text</button>
+</div>
+<div id="m-color" class="menu" hidden>
+  <div class="m-label">Schriftfarbe</div>
+  <div class="swatches"><button class="sw" data-act="color" data-arg="HTML:D32F2F" title="Rot" style="background:#D32F2F"></button><button class="sw" data-act="color" data-arg="HTML:EF6C00" title="Orange" style="background:#EF6C00"></button><button class="sw" data-act="color" data-arg="HTML:F9A825" title="Gelb" style="background:#F9A825"></button><button class="sw" data-act="color" data-arg="HTML:2E7D32" title="Grün" style="background:#2E7D32"></button><button class="sw" data-act="color" data-arg="HTML:00796B" title="Petrol" style="background:#00796B"></button><button class="sw" data-act="color" data-arg="HTML:1565C0" title="Blau" style="background:#1565C0"></button><button class="sw" data-act="color" data-arg="HTML:0288D1" title="Hellblau" style="background:#0288D1"></button><button class="sw" data-act="color" data-arg="HTML:6A1B9A" title="Violett" style="background:#6A1B9A"></button><button class="sw" data-act="color" data-arg="HTML:C2185B" title="Pink" style="background:#C2185B"></button><button class="sw" data-act="color" data-arg="HTML:6D4C41" title="Braun" style="background:#6D4C41"></button><button class="sw" data-act="color" data-arg="HTML:616161" title="Grau" style="background:#616161"></button><button class="sw" data-act="color" data-arg="HTML:000000" title="Schwarz" style="background:#000000"></button></div>
+  <div class="m-foot"><label class="m-custom">Eigene Farbe <input type="color" id="custom-color" value="#1565c0"></label><button class="m-link" data-act="color" data-arg="">Farbe entfernen</button></div>
+</div>
+<div id="m-emoji" class="menu" hidden>
+  <div class="m-label">Emoji</div>
+  <div class="emo-grid"><button class="emo" data-act="emoji" data-arg="😀">😀</button><button class="emo" data-act="emoji" data-arg="😄">😄</button><button class="emo" data-act="emoji" data-arg="😂">😂</button><button class="emo" data-act="emoji" data-arg="🙂">🙂</button><button class="emo" data-act="emoji" data-arg="😉">😉</button><button class="emo" data-act="emoji" data-arg="😊">😊</button><button class="emo" data-act="emoji" data-arg="😍">😍</button><button class="emo" data-act="emoji" data-arg="🤔">🤔</button><button class="emo" data-act="emoji" data-arg="😮">😮</button><button class="emo" data-act="emoji" data-arg="😢">😢</button><button class="emo" data-act="emoji" data-arg="🙁">🙁</button><button class="emo" data-act="emoji" data-arg="😡">😡</button><button class="emo" data-act="emoji" data-arg="👍">👍</button><button class="emo" data-act="emoji" data-arg="👎">👎</button><button class="emo" data-act="emoji" data-arg="👏">👏</button><button class="emo" data-act="emoji" data-arg="🙏">🙏</button><button class="emo" data-act="emoji" data-arg="💪">💪</button><button class="emo" data-act="emoji" data-arg="🎉">🎉</button><button class="emo" data-act="emoji" data-arg="❤️">❤️</button><button class="emo" data-act="emoji" data-arg="⭐">⭐</button><button class="emo" data-act="emoji" data-arg="✅">✅</button><button class="emo" data-act="emoji" data-arg="❌">❌</button><button class="emo" data-act="emoji" data-arg="⚠️">⚠️</button><button class="emo" data-act="emoji" data-arg="💡">💡</button><button class="emo" data-act="emoji" data-arg="📌">📌</button><button class="emo" data-act="emoji" data-arg="📎">📎</button><button class="emo" data-act="emoji" data-arg="📖">📖</button><button class="emo" data-act="emoji" data-arg="✏️">✏️</button><button class="emo" data-act="emoji" data-arg="🔬">🔬</button><button class="emo" data-act="emoji" data-arg="🧪">🧪</button><button class="emo" data-act="emoji" data-arg="🦖">🦖</button><button class="emo" data-act="emoji" data-arg="☕">☕</button></div>
+  <div class="m-foot m-hint">Tipp: :) wird beim Tippen zu 🙂 – weitere Emojis mit Windows-Taste + Punkt</div>
+</div>
+<div id="m-hl" class="menu" hidden>
+  <div class="m-label">Markieren</div>
+  <div class="swatches"><button class="sw" data-act="hl" data-arg="HTML:FFF59D" title="Gelb" style="background:#FFF59D"></button><button class="sw" data-act="hl" data-arg="HTML:C5E1A5" title="Grün" style="background:#C5E1A5"></button><button class="sw" data-act="hl" data-arg="HTML:B3E5FC" title="Blau" style="background:#B3E5FC"></button><button class="sw" data-act="hl" data-arg="HTML:F8BBD0" title="Pink" style="background:#F8BBD0"></button><button class="sw" data-act="hl" data-arg="HTML:FFE0B2" title="Orange" style="background:#FFE0B2"></button><button class="sw" data-act="hl" data-arg="HTML:E1BEE7" title="Lila" style="background:#E1BEE7"></button><button class="sw" data-act="hl" data-arg="HTML:E0E0E0" title="Grau" style="background:#E0E0E0"></button><button class="sw sw-theme" id="hl-theme" data-act="hl" data-arg="HTML:C5E1A5" title="Farbe des gewählten Designs"></button></div>
+  <div class="m-hint m-pad">Farbe wählen und Text überstreichen. Esc beendet das Markieren.</div>
+  <div class="m-foot"><label class="m-custom">Eigene Farbe <input type="color" id="custom-hl" value="#fff59d"></label><button class="m-link" data-act="hl" data-arg="">Markierung entfernen</button></div>
+</div>
+<div id="m-size" class="menu" hidden>
+  <div class="m-label">Grösse in pt</div>
+  <div class="pt-row"><input type="number" id="size-pt" min="4" max="120" step="0.5" title="Eigene Grösse in pt eintippen und Enter drücken"><span>pt</span><button class="m-link" id="size-pt-ok">Anwenden</button></div>
+  <div class="pt-grid"><button class="ptb" data-act="size" data-arg="pt:8">8</button><button class="ptb" data-act="size" data-arg="pt:9">9</button><button class="ptb" data-act="size" data-arg="pt:10">10</button><button class="ptb" data-act="size" data-arg="pt:11">11</button><button class="ptb" data-act="size" data-arg="pt:12">12</button><button class="ptb" data-act="size" data-arg="pt:14">14</button><button class="ptb" data-act="size" data-arg="pt:16">16</button><button class="ptb" data-act="size" data-arg="pt:18">18</button><button class="ptb" data-act="size" data-arg="pt:20">20</button><button class="ptb" data-act="size" data-arg="pt:24">24</button><button class="ptb" data-act="size" data-arg="pt:28">28</button><button class="ptb" data-act="size" data-arg="pt:36">36</button></div>
+  <div class="m-label m-sub">LaTeX-Grössen</div>
+<button class="mi-row" data-act="size" data-arg="tiny"><span style="font-size:7.0px">Winzig</span><span class="m-hint" data-sz="tiny"></span></button><button class="mi-row" data-act="size" data-arg="scriptsize"><span style="font-size:9.799999999999999px">Sehr klein</span><span class="m-hint" data-sz="scriptsize"></span></button><button class="mi-row" data-act="size" data-arg="footnotesize"><span style="font-size:11.200000000000001px">Fussnote</span><span class="m-hint" data-sz="footnotesize"></span></button><button class="mi-row" data-act="size" data-arg="small"><span style="font-size:12.6px">Klein</span><span class="m-hint" data-sz="small"></span></button><button class="mi-row" data-act="size" data-arg="normalsize"><span style="font-size:14px">Normal</span><span class="m-hint" data-sz="normalsize"></span></button><button class="mi-row" data-act="size" data-arg="large"><span style="font-size:16.8px">Gross</span><span class="m-hint" data-sz="large"></span></button><button class="mi-row" data-act="size" data-arg="Large"><span style="font-size:20.16px">Grösser</span><span class="m-hint" data-sz="Large"></span></button><button class="mi-row" data-act="size" data-arg="LARGE"><span style="font-size:23.8px">Sehr gross</span><span class="m-hint" data-sz="LARGE"></span></button><button class="mi-row" data-act="size" data-arg="huge"><span style="font-size:23.8px">Riesig</span><span class="m-hint" data-sz="huge"></span></button><button class="mi-row" data-act="size" data-arg="Huge"><span style="font-size:23.8px">Am grössten</span><span class="m-hint" data-sz="Huge"></span></button>
+</div>
+<div id="m-wc" class="menu wc-menu" hidden>
+  <div class="m-label">Wörter zählen</div>
+  <div id="wc-rows"></div>
+  <div class="m-label m-sub">In der Gesamtzahl mitzählen</div>
+  <label class="wc-opt"><input type="checkbox" data-wc="head"> <span>Überschriften</span></label>
+  <label class="wc-opt"><input type="checkbox" data-wc="abstract"> <span>Zusammenfassung (Abstract)</span></label>
+  <label class="wc-opt"><input type="checkbox" data-wc="appendix"> <span>Anhang</span></label>
+  <label class="wc-opt"><input type="checkbox" data-wc="foot"> <span>Fussnoten</span></label>
+  <label class="wc-opt"><input type="checkbox" data-wc="tab"> <span>Tabellen und Beschriftungen</span></label>
+  <div class="m-foot m-hint">Formeln, Befehle, Code, Inhalts- und Literaturverzeichnis zählen nie mit. Ist Text markiert, zählt alles Markierte ausser Formeln.</div>
+</div>
+<div id="m-align" class="menu" hidden>
+  <button class="mi-row" data-act="align" data-arg="justify">Blocksatz <span class="m-hint">Standard</span></button>
+  <button class="mi-row" data-act="align" data-arg="left">Linksbündig</button>
+  <button class="mi-row" data-act="align" data-arg="center">Zentriert</button>
+  <button class="mi-row" data-act="align" data-arg="right">Rechtsbündig</button>
+</div>
+
+<div id="m-ref" class="menu ref-menu" hidden></div>
+<div id="m-projects" class="menu pj-menu" hidden></div>
+<div id="m-tree" class="menu tr-menu" hidden></div>
+<div id="pj-view" class="modal" hidden><div class="pv-dialog">
+  <div class="ds-head"><div class="ds-title pv-title" id="pj-view-title"></div><button id="pj-view-close" class="ds-x" title="Schliessen">×</button></div>
+  <div class="pv-body"><img id="pj-view-img" alt=""><div id="pj-view-msg" class="m-note"></div></div>
+  <div class="wn-actions"><button id="pj-view-open" class="ghost">Extern öffnen</button><button id="pj-view-insert" class="primary">Ins Dokument einfügen</button></div>
+</div></div>
+<div id="ask" class="modal" hidden><div class="ask-dialog" role="dialog" aria-modal="true">
+  <div class="ask-title" id="ask-title"></div>
+  <div class="ask-text" id="ask-text"></div>
+  <input id="ask-input" spellcheck="false">
+  <div class="wn-actions"><button id="ask-cancel" class="ghost">Abbrechen</button><button id="ask-ok" class="primary">OK</button></div>
+</div></div>
+<div id="toast" class="toast" hidden></div>
+<div id="design" class="modal ds-modal" hidden><div class="ds-dialog" role="dialog" aria-modal="true" aria-labelledby="ds-title">
+  <div class="ds-head"><div class="ds-title" id="ds-title">Design</div><button id="ds-close" class="ds-x" title="Schliessen">×</button></div>
+  <div id="ds-main">
+    <div class="ds-tabs"><button class="ds-tab on" data-tab="pal">Farbpaletten</button><button class="ds-tab" data-tab="tpl">Vorlagen</button></div>
+    <div id="ds-pal" class="ds-body"></div>
+    <div id="ds-tpl" class="ds-body" hidden></div>
+  </div>
+  <div id="ds-edit" class="ds-body" hidden>
+    <div class="ds-h ds-h0">Eigene Palette erstellen</div>
+    <div class="de-note">Jeder Bereich hat eigene Farben. Die Oberfläche zeigt sie sofort als Vorschau.</div>
+    <div class="de-areas">
+      <div class="de-hd"><span></span><span>Hintergrund</span><span>Text</span></div>
+      <div class="de-row"><span>Blatt</span><input type="color" id="de-sheet"><input type="color" id="de-sheetInk"></div>
+      <div class="de-row"><span>Arbeitsfläche</span><input type="color" id="de-bg"><i></i></div>
+      <div class="de-row"><span>Kopfleiste</span><input type="color" id="de-top"><input type="color" id="de-topInk"></div>
+      <div class="de-row"><span>Werkzeugleiste</span><input type="color" id="de-ribbon"><input type="color" id="de-ribbonInk"></div>
+      <div class="de-row"><span>Seitenleiste</span><input type="color" id="de-side"><input type="color" id="de-sideInk"></div>
+      <div class="de-row"><span>Menüs &amp; Fenster</span><input type="color" id="de-paper"><input type="color" id="de-ink"></div>
+      <div class="de-row"><span>Akzent (Knöpfe, Markierungen)</span><input type="color" id="de-accent"><i></i></div>
+    </div>
+    <div class="de-fields">
+      <label>Name<input id="de-name" maxlength="40" placeholder="z.B. Herbst"></label>
+      <label>Dein Name (optional)<input id="de-author" maxlength="30" placeholder="wird bei der Vorlage angezeigt"></label>
+    </div>
+    <div class="de-note">Beim Speichern wird die Palette automatisch unter „Vorlagen“ für alle geteilt.</div>
+    <div class="de-msg" id="de-msg"></div>
+    <div class="de-actions"><button id="de-reset" class="rbtn">Zurücksetzen</button><span class="sp"></span><button id="de-cancel" class="rbtn">Abbrechen</button><button id="de-save" class="primary">Speichern &amp; teilen</button></div>
+  </div>
+</div></div>
+<div id="force-update" class="modal wn-modal fu-modal" hidden>
+  <div class="wn-dialog" role="alertdialog" aria-modal="true" aria-labelledby="fu-title">
+    <div class="wn-head">
+      <span class="wn-logo"><svg class="skull" aria-hidden="true"><use href="#tr-skull"/></svg></span>
+      <div>
+        <div class="wn-title" id="fu-title">Update erforderlich</div>
+        <div class="wn-version" id="fu-ver"></div>
+      </div>
+    </div>
+    <div class="wn-notes" id="fu-text"></div>
+    <div class="m-note" id="fu-status"></div>
+    <div class="wn-actions"><button id="fu-web" class="rbtn">Download-Seite öffnen</button><button id="fu-update" class="primary">Jetzt aktualisieren</button></div>
+  </div>
+</div>
+<div id="report" class="modal" hidden>
+  <div class="ask-dialog rp-dialog" role="dialog" aria-modal="true" aria-labelledby="rp-title">
+    <div class="ask-title" id="rp-title">Fehlerbericht senden</div>
+    <div class="rp-note">Der Bericht geht an das TexRay-Team und hilft, Fehler zu finden. Mitgeschickt werden nur die Dinge, die du hier auswählst, dazu die Version und deine Installationsnummer.</div>
+    <textarea id="rp-msg" class="rp-msg" maxlength="2000" placeholder="Was wolltest du tun, und was ist passiert?"></textarea>
+    <label class="rp-opt"><input type="checkbox" id="rp-log" checked> Protokoll des letzten PDF-Laufs <span class="rp-size" id="rp-log-size"></span></label>
+    <label class="rp-opt"><input type="checkbox" id="rp-tex"> LaTeX-Quelltext des Dokuments <span class="rp-size" id="rp-tex-size"></span><span class="rp-warn">enthält deinen Text</span></label>
+    <label class="rp-opt"><input type="checkbox" id="rp-js" checked> Technische Fehlermeldungen der App <span class="rp-size" id="rp-js-size"></span></label>
+    <details class="rp-details"><summary>Das wird gesendet</summary><pre id="rp-preview"></pre></details>
+    <div class="wn-actions"><button id="rp-cancel" class="ghost">Abbrechen</button><button id="rp-send" class="primary">Senden</button></div>
+  </div>
+</div>
+<div id="whatsnew" class="modal wn-modal" hidden>
+  <div class="wn-dialog" role="dialog" aria-modal="true" aria-labelledby="wn-title">
+    <div class="wn-head">
+      <span class="wn-logo"><svg class="skull" aria-hidden="true"><use href="#tr-skull"/></svg></span>
+      <div>
+        <div class="wn-title" id="wn-title">Was ist neu:</div>
+        <div class="wn-version" id="wn-version"></div>
+      </div>
+    </div>
+    <div class="wn-notes" id="wn-notes"></div>
+    <div class="wn-actions"><button id="wn-ok" class="primary">Alles klar</button></div>
+  </div>
+</div>
+<div id="modal" class="modal" hidden>
+  <div class="dialog">
+    <div class="dialog-head">
+      <div>
+        <div class="dialog-title">Vollständige LaTeX-Datei</div>
+        <div class="dialog-sub">Präambel und Pakete werden automatisch erzeugt</div>
+      </div>
+      <div class="dialog-actions">
+        <button id="tex-copy" class="primary">Kopieren</button>
+        <button id="modal-close" class="ghost">Schliessen</button>
+      </div>
+    </div>
+    <pre id="tex-out"></pre>
+  </div>
+</div>
+<script>/*APPJS*/</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+\documentclass[a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[ngerman]{babel}
+
+\title{Funktionstest 6b: Literatur mit BibTeX und von Hand}
+\author{TexRay-Test}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{BibTeX}
+Wie in \cite{knuth1984} und \cite{einstein1905} beschrieben.
+
+\bibliographystyle{alpha}
+\bibliography{literatur}
+
+\section{Von Hand}
+Siehe auch \cite{handbuch}.
+\begin{thebibliography}{9}
+  \bibitem{handbuch} M.~Muster, \emph{Ein Handbuch}, Bern 2024.
+\end{thebibliography}
+\end{document}
