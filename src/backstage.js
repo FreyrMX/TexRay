@@ -555,24 +555,35 @@ export function initBackstage(ctx) {
     const svg = document.createElementNS(ns, "svg");
     svg.setAttribute("viewBox", "0 0 600 340"); svg.setAttribute("preserveAspectRatio", "xMinYMid slice"); svg.setAttribute("class", "bs-art"); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = `<defs>
-      <radialGradient id="bsg1" cx="72%" cy="40%" r="60%"><stop offset="0" stop-color="#2f6b62" stop-opacity=".75"/><stop offset="1" stop-color="#2f6b62" stop-opacity="0"/></radialGradient>
-      <radialGradient id="bsg2" cx="12%" cy="0%" r="50%"><stop offset="0" stop-color="#5fc2ad" stop-opacity=".22"/><stop offset="1" stop-color="#5fc2ad" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bsg1" gradientUnits="userSpaceOnUse" cx="432" cy="136" r="360"><stop offset="0" stop-color="#2f6b62" stop-opacity=".75"/><stop offset="1" stop-color="#2f6b62" stop-opacity="0"/></radialGradient>
+      <radialGradient id="bsg2" gradientUnits="userSpaceOnUse" cx="72" cy="0" r="300"><stop offset="0" stop-color="#5fc2ad" stop-opacity=".22"/><stop offset="1" stop-color="#5fc2ad" stop-opacity="0"/></radialGradient>
       <pattern id="bsgrid" width="30" height="30" patternUnits="userSpaceOnUse"><path d="M30 0H0V30" fill="none" stroke="#5fc2ad" stroke-opacity=".09"/></pattern>
     </defs>
-    <rect width="600" height="340" fill="#0c1013"/><rect width="600" height="340" fill="url(#bsgrid)"/>
-    <rect width="600" height="340" fill="url(#bsg1)"/><rect width="600" height="340" fill="url(#bsg2)"/>
+    <rect width="600" height="4000" fill="#0c1013"/><rect width="600" height="4000" fill="url(#bsgrid)"/>
+    <g class="bs-art-inhalt"><rect x="-300" y="-400" width="1200" height="1140" fill="url(#bsg1)"/><rect x="-300" y="-400" width="1200" height="1140" fill="url(#bsg2)"/>
     <g transform="rotate(-7 470 210)" opacity=".55"><rect x="410" y="150" width="120" height="150" rx="8" fill="#f4f1ea" opacity=".12"/><rect x="426" y="172" width="80" height="5" rx="2.5" fill="#f4f1ea" opacity=".35"/><rect x="426" y="186" width="64" height="5" rx="2.5" fill="#f4f1ea" opacity=".25"/><rect x="426" y="200" width="72" height="5" rx="2.5" fill="#f4f1ea" opacity=".25"/><rect x="426" y="222" width="30" height="9" rx="3" fill="#5fc2ad" opacity=".7"/></g>
     <line x1="0" y1="262" x2="600" y2="262" stroke="#5fc2ad" stroke-opacity=".35"/>
     <use href="#tr-skull" x="40" y="42" width="150" height="110" color="#e8f3f0" style="color:#e8f3f0"/>
     <text x="44" y="210" font-family="Inter, Segoe UI, sans-serif" font-size="15" font-weight="600" letter-spacing="3" fill="#5fc2ad">TEXRAY UPDATE</text>
     <text x="40" y="250" font-family="Inter, Segoe UI, sans-serif" font-size="46" font-weight="800" fill="#f3fffb">${v.replace(/[<&]/g, "")}</text>
-    <text x="44" y="300" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#9fb3ae">${tr("Verbesserungen und Fehlerbehebungen").replace(/[<&]/g, "")}</text>`;
+    <text x="44" y="300" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#9fb3ae">${tr("Verbesserungen und Fehlerbehebungen").replace(/[<&]/g, "")}</text></g>`;
+    // Aufgeklappt (höher als das Original): bis 1,9-mal so hoch rechts abschneiden (dort ist das Motiv fast leer),
+    // darüber das Raster nach unten verlängern und den Inhalt senkrecht in die Mitte setzen. 0, 0 = Original.
+    svg.strecken = (w, h) => {
+      const inhalt = svg.querySelector(".bs-art-inhalt");
+      const r = w && h ? (h / w) * (600 / 340) : 0;
+      if (r <= 1.9) { svg.setAttribute("viewBox", "0 0 600 340"); inhalt.removeAttribute("transform"); return; }
+      const vw = 600 / 1.9, vh = (vw * h) / w;
+      svg.setAttribute("viewBox", `0 0 ${vw.toFixed(1)} ${vh.toFixed(1)}`);
+      inhalt.setAttribute("transform", `translate(0 ${((vh - 340) / 2).toFixed(1)})`);
+    };
     return svg;
   }
   /* Viele Punkte: der Text bekommt nur so viel Höhe wie das Bild, der Rest steckt hinter «Mehr».
-     Aufgeklappt wächst das Bild mit: bei kleinen Updates wird es rechts abgeschnitten (dort ist das Motiv fast leer).
+     Aufgeklappt wächst das Bild mit: das Standardbild der kleinen Updates wird erst rechts abgeschnitten (dort ist es fast leer),
+     bei noch mehr Text läuft sein Raster nach unten weiter und der Inhalt rückt in die Mitte (standardArt → strecken).
      Grosse Updates haben ein eigenes Motiv bis an den Rand – es bleibt ganz sichtbar oben stehen, darunter geht es
-     unscharf in seinen eigenen Farben weiter. Ebenso bei kleinen Updates, wenn das Bild sonst zu stark beschnitten würde. */
+     unscharf in seinen eigenen Farben weiter. */
   function kuerzen(box, pic, body, ul, gross) {
     const items = [...ul.children];
     const btn = el("button", "bs-news-more");
@@ -580,6 +591,7 @@ export function initBackstage(ctx) {
     const nebeneinander = () => getComputedStyle(box).gridTemplateColumns.trim().split(/\s+/).length > 1;
     function messen() {
       box.classList.remove("offen", "gross-offen");
+      const art0 = pic.querySelector(".bs-art"); if (art0 && art0.strecken) art0.strecken(0, 0);
       pic.style.removeProperty("--bs-news-h");
       items.forEach((li) => (li.hidden = false));
       btn.remove();
@@ -589,10 +601,11 @@ export function initBackstage(ctx) {
       if (offen) {
         box.classList.add("offen");
         body.appendChild(btn); btn.textContent = tr("Weniger");
-        // mehr als 1,9-mal so hoch: sonst wäre auch das Motiv links (T-Rex, Versionsnummer) beschnitten → Bild ganz zeigen
-        if (gross || body.offsetHeight > hoch * 1.9) {
+        // Standardbild: rechts abschneiden bzw. nach unten verlängern (strecken); eigenes Motiv eines grossen Updates: ganz oben, darunter unscharf
+        const art = pic.querySelector(".bs-art");
+        if (art && art.strecken) { art.strecken(pic.clientWidth, pic.clientHeight); return; } // selbst gezeichnetes Standardbild
+        if (gross) {
           box.classList.add("gross-offen"); pic.style.setProperty("--bs-news-h", hoch + "px");
-          const art = pic.querySelector(".bs-art");
           if (art && !pic.querySelector(".bs-art-bg")) { const bg = art.cloneNode(true); bg.setAttribute("class", "bs-art-bg"); bg.setAttribute("aria-hidden", "true"); if (bg.tagName === "svg") bg.setAttribute("preserveAspectRatio", "xMidYMid slice"); pic.prepend(bg); }
         }
         return;

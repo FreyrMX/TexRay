@@ -15,6 +15,7 @@ datenschutz-entwurf-*.md
 update-ziel.txt
 update-auto-version.txt
 update-auto-notizen.txt
+update-auto-notizen-en.txt
 release-notizen*.txt
 release-notizen-weitere.json
 funktionstest/
