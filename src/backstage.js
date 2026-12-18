@@ -553,7 +553,7 @@ export function initBackstage(ctx) {
   function standardArt(v) {
     const ns = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 600 340"); svg.setAttribute("class", "bs-art"); svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("viewBox", "0 0 600 340"); svg.setAttribute("preserveAspectRatio", "xMinYMid slice"); svg.setAttribute("class", "bs-art"); svg.setAttribute("aria-hidden", "true");
     svg.innerHTML = `<defs>
       <radialGradient id="bsg1" cx="72%" cy="40%" r="60%"><stop offset="0" stop-color="#2f6b62" stop-opacity=".75"/><stop offset="1" stop-color="#2f6b62" stop-opacity="0"/></radialGradient>
       <radialGradient id="bsg2" cx="12%" cy="0%" r="50%"><stop offset="0" stop-color="#5fc2ad" stop-opacity=".22"/><stop offset="1" stop-color="#5fc2ad" stop-opacity="0"/></radialGradient>
@@ -568,6 +568,47 @@ export function initBackstage(ctx) {
     <text x="40" y="250" font-family="Inter, Segoe UI, sans-serif" font-size="46" font-weight="800" fill="#f3fffb">${v.replace(/[<&]/g, "")}</text>
     <text x="44" y="300" font-family="Inter, Segoe UI, sans-serif" font-size="13" fill="#9fb3ae">${tr("Verbesserungen und Fehlerbehebungen").replace(/[<&]/g, "")}</text>`;
     return svg;
+  }
+  /* Viele Punkte: der Text bekommt nur so viel Höhe wie das Bild, der Rest steckt hinter «Mehr».
+     Aufgeklappt wächst das Bild mit: bei kleinen Updates wird es rechts abgeschnitten (dort ist das Motiv fast leer).
+     Grosse Updates haben ein eigenes Motiv bis an den Rand – es bleibt ganz sichtbar oben stehen, darunter geht es
+     unscharf in seinen eigenen Farben weiter. Ebenso bei kleinen Updates, wenn das Bild sonst zu stark beschnitten würde. */
+  function kuerzen(box, pic, body, ul, gross) {
+    const items = [...ul.children];
+    const btn = el("button", "bs-news-more");
+    let offen = false;
+    const nebeneinander = () => getComputedStyle(box).gridTemplateColumns.trim().split(/\s+/).length > 1;
+    function messen() {
+      box.classList.remove("offen", "gross-offen");
+      pic.style.removeProperty("--bs-news-h");
+      items.forEach((li) => (li.hidden = false));
+      btn.remove();
+      if (!nebeneinander()) return; // untereinander (schmales Feld): alles zeigen
+      const hoch = pic.offsetHeight;
+      if (body.offsetHeight <= hoch + 1) return;
+      if (offen) {
+        box.classList.add("offen");
+        body.appendChild(btn); btn.textContent = tr("Weniger");
+        // mehr als 1,9-mal so hoch: sonst wäre auch das Motiv links (T-Rex, Versionsnummer) beschnitten → Bild ganz zeigen
+        if (gross || body.offsetHeight > hoch * 1.9) {
+          box.classList.add("gross-offen"); pic.style.setProperty("--bs-news-h", hoch + "px");
+          const art = pic.querySelector(".bs-art");
+          if (art && !pic.querySelector(".bs-art-bg")) { const bg = art.cloneNode(true); bg.setAttribute("class", "bs-art-bg"); bg.setAttribute("aria-hidden", "true"); if (bg.tagName === "svg") bg.setAttribute("preserveAspectRatio", "xMidYMid slice"); pic.prepend(bg); }
+        }
+        return;
+      }
+      body.appendChild(btn); btn.textContent = tr("Mehr");
+      const unten = body.getBoundingClientRect().top + hoch - parseFloat(getComputedStyle(body).paddingBottom) - btn.offsetHeight - 6;
+      let n = 0;
+      for (const li of items) if (n || li.getBoundingClientRect().bottom > unten) { li.hidden = true; n++; }
+      if (n === items.length && items.length) { items[0].hidden = false; n--; } // mindestens ein Punkt bleibt sichtbar
+      btn.textContent = tr("Mehr") + ` (${n})`;
+    }
+    btn.onclick = () => { offen = !offen; messen(); };
+    messen();
+    let t = null;
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => { if (!box.isConnected) return ro.disconnect(); messen(); }, 80); });
+    ro.observe(box.parentElement || box);
   }
   async function renderNews(parent = main) {
     const head = parent.appendChild(el("div", "bs-news-head"));
@@ -606,7 +647,7 @@ export function initBackstage(ctx) {
     meta.appendChild(el("span", "bs-news-tag", isMajor(v) ? tr("Grosses Update / Neue Funktionen") : tr("Kleines Update / Patch Notes")));
     if (dt) meta.appendChild(el("span", "bs-csub", dt.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "long", year: "numeric" })));
     const lines = notesFor(e);
-    if (lines.length) { const ul = body.appendChild(el("ul", "bs-news-list")); for (const l of lines) ul.appendChild(el("li", "", l)); }
+    if (lines.length) { const ul = body.appendChild(el("ul", "bs-news-list")); for (const l of lines) ul.appendChild(el("li", "", l)); kuerzen(box, pic, body, ul, isMajor(v)); }
     else body.appendChild(el("p", "bs-note", e.offline ? tr("Die Neuigkeiten konnten nicht geladen werden – keine Verbindung zur TexRay-Website.") : tr("Keine Beschreibung vorhanden.")));
   }
   return { open, close, remember, docLoaded, setUpdate, renderNews, updateBar: () => (update ? updateBar() : null), get update() { return update; }, get isOpen() { return !root.hidden; } };

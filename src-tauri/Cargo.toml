@@ -1,6 +1,6 @@
 [package]
 name = "texray"
-version = "0.15.6"
+version = "0.15.7"
 description = "LaTeX schreiben ohne Code-Gefühl"
 edition = "2021"
 
@@ -19,6 +19,7 @@ serde_json = "1"
 base64 = "0.22"
 flate2 = "1"
 tauri-plugin-updater = "2"
+tauri-plugin-window-state = "~2.4"
 trash = "5"
 dunce = "1"
 sha2 = "0.10"

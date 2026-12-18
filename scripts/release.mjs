@@ -75,8 +75,11 @@ function deeplKey() {
   return fs.existsSync(deeplKeyPath) ? fs.readFileSync(deeplKeyPath, "utf8").replace(/^\uFEFF/, "").trim() : "";
 }
 const enFileFor = (file) => file.replace(/\.txt$/i, "") + "-en.txt";
-/* Weitere Sprachen der App (DeepL-Zielsprachen); Ergebnis in release-notizen-weitere.json */
-const MORE_LANGS = { zh: "ZH-HANS", hi: "HI", es: "ES", fr: "FR", ar: "AR", pt: "PT-BR", ru: "RU", it: "IT", ja: "JA", ko: "KO" };
+/* Weitere Sprachen der App (DeepL-Zielsprachen); Ergebnis in release-notizen-weitere.json.
+   Seit 18.12.2026 gibt es Patch Notes nur noch auf Deutsch und Englisch (Entscheid FreyrMX) – in den anderen Sprachen
+   zeigen App und Website die englischen. Mit TEXRAY_ALLE_SPRACHEN=1 werden sie trotzdem übersetzt. */
+const ALLE_WEITEREN = { zh: "ZH-HANS", hi: "HI", es: "ES", fr: "FR", ar: "AR", pt: "PT-BR", ru: "RU", it: "IT", ja: "JA", ko: "KO" };
+const MORE_LANGS = process.env.TEXRAY_ALLE_SPRACHEN === "1" ? ALLE_WEITEREN : {};
 const moreFileFor = (file) => file.replace(/\.txt$/i, "") + "-weitere.json";
 
 async function translateNotes(file) {
@@ -112,6 +115,7 @@ async function translateNotes(file) {
   fs.writeFileSync(out, "# Englische Übersetzung (DeepL) – bei Bedarf anpassen. Zeilen mit # werden ignoriert.\n" + r.text + "\n");
   console.log("\nEnglische Übersetzung:\n" + r.text + "\n");
   // weitere Sprachen der App – fehlt eine, sehen diese Nutzer die englischen Hinweise
+  if (!Object.keys(MORE_LANGS).length) { console.log("Weitere Sprachen: keine (nur Deutsch und Englisch)."); return; }
   const langs = {};
   const fehlt = [];
   for (const [code, target] of Object.entries(MORE_LANGS)) {

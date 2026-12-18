@@ -868,6 +868,16 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        // Grösse, Position und «maximiert» des Fensters merken und beim nächsten Start wiederherstellen
+        .plugin(
+            tauri_plugin_window_state::Builder::default()
+                .with_state_flags(
+                    tauri_plugin_window_state::StateFlags::SIZE
+                        | tauri_plugin_window_state::StateFlags::POSITION
+                        | tauri_plugin_window_state::StateFlags::MAXIMIZED,
+                )
+                .build(),
+        )
         .setup(|app| {
             // Ist das Fenster grösser als der freie Bildschirmbereich (z. B. kleiner Laptop-Bildschirm),
             // würde der untere Teil hinter der Taskleiste verschwinden – dann maximieren.

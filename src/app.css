@@ -32,8 +32,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* Beim Start: Oberfläche erst zeigen, wenn alles bereit ist (sonst blitzt der Editor vor dem Hauptmenü auf); nach 5 s in jedem Fall */
 body.booting .app { visibility: hidden; animation: boot-zeigen 0s 5s forwards; }
 @keyframes boot-zeigen { to { visibility: visible; } }
-.app { display: grid; grid-template-columns: 260px 1fr; grid-template-rows: auto 1fr; height: 100vh; }
-.app.with-pdf { grid-template-columns: 260px minmax(420px, 1fr) var(--pdfw, minmax(360px, 44%)); }
+.app { display: grid; grid-template-columns: var(--sidew, 260px) 1fr; grid-template-rows: auto 1fr; height: 100vh; }
+.app.with-pdf { grid-template-columns: var(--sidew, 260px) minmax(420px, 1fr) var(--pdfw, minmax(360px, 44%)); }
 /* PDF-Fenster: Breite mit der Maus ändern */
 .pdf-resize { position: absolute; left: -4px; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 5; }
 .pdf-resize::after { content: ""; position: absolute; left: 3px; top: 0; bottom: 0; width: 2px; background: transparent; transition: background .15s; }
@@ -956,7 +956,7 @@ body.share-ro .rtabs { opacity: .7; }
 #ask { z-index: 100; }
 
 /* ---------- Fenstergrösse: Kopfzeile, Menüband und Layout passen sich an ---------- */
-.app { grid-template-columns: 260px minmax(0, 1fr); }
+.app { grid-template-columns: var(--sidew, 260px) minmax(0, 1fr); }
 .top, .topbar, .ribbon { min-width: 0; }
 .topbar { overflow: hidden; }
 .topbar > * { flex-shrink: 0; }
@@ -969,17 +969,17 @@ body.desktop .tools { overflow-x: auto; overflow-y: hidden; scrollbar-width: thi
 body.desktop .tools::-webkit-scrollbar { height: 4px; }
 body.desktop .tools::-webkit-scrollbar-thumb { background: var(--line); border-radius: 2px; }
 body.desktop .tools > .group { flex-shrink: 0; }
-.app.with-pdf { grid-template-columns: 260px minmax(320px, 1fr) var(--pdfw, minmax(300px, 44%)); }
+.app.with-pdf { grid-template-columns: var(--sidew, 260px) minmax(320px, 1fr) var(--pdfw, minmax(300px, 44%)); }
 
 @media (max-width: 1320px) {
   /* Sprache nur noch als Weltkugel – die Auswahl liegt unsichtbar darüber */
   .top-lang { position: relative; width: 30px; height: 30px; justify-content: center; border-radius: 7px; margin-inline-end: 0; }
   .top-lang:hover { background: var(--bg); }
   .top-lang .lang-select { position: absolute; inset: 0; width: 100%; max-width: none; opacity: 0; }
-  .app.with-pdf { grid-template-columns: 220px minmax(300px, 1fr) var(--pdfw, minmax(280px, 42%)); }
+  .app.with-pdf { grid-template-columns: var(--sidew, 220px) minmax(300px, 1fr) var(--pdfw, minmax(280px, 42%)); }
 }
 @media (max-width: 1180px) {
-  .app { grid-template-columns: 220px minmax(0, 1fr); }
+  .app { grid-template-columns: var(--sidew, 220px) minmax(0, 1fr); }
   .brand { gap: 6px; }
   #file-name { max-width: 14ch; }
   .topbar { gap: 8px; padding-inline: 10px; }
@@ -1028,7 +1028,7 @@ body.desktop .tools.more-l.more-r { -webkit-mask-image: linear-gradient(to right
 /* ---------- Hauptmenü „Datei“ (wie in Word) ---------- */
 .rtab.rtab-file { color: var(--on-accent); background: var(--accent); font-weight: 600; margin-right: 4px; }
 .rtab.rtab-file:hover { color: var(--on-accent); background: var(--accent); filter: brightness(1.08); }
-.bs { position: fixed; inset: 0; z-index: 45; display: grid; grid-template-columns: 228px minmax(0, 1fr); background: var(--paper); color: var(--ink); font-family: var(--ui); }
+.bs { position: fixed; inset: 0; z-index: 45; display: grid; grid-template-columns: var(--bsnavw, 228px) minmax(0, 1fr); background: var(--paper); color: var(--ink); font-family: var(--ui); }
 .bs[hidden] { display: none !important; }
 /* Navigation: Akzentfarbe mit feinen Linien und T-Rex als Wasserzeichen */
 .bs-nav { position: relative; overflow: hidden; background:
@@ -1130,13 +1130,25 @@ a.upd-web { color: var(--accent, inherit); text-decoration: underline; cursor: p
 .bs-news { display: grid; grid-template-columns: minmax(200px, 34%) minmax(0, 1fr); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin-top: 12px; background: var(--paper); box-shadow: 0 6px 20px rgba(0,0,0,.06); }
 .bs-news-pic { background: #0c1013; aspect-ratio: 600 / 340; }
 .bs-art { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* Viele Punkte: Rest hinter «Mehr» (backstage.js → kuerzen) */
+.bs-news-pic { position: relative; overflow: hidden; }
+.bs-news-body { align-self: start; }
+.bs-news-more { margin-top: 8px; border: 1px solid var(--line); background: var(--paper); color: var(--ink-2); font: 600 12.5px var(--ui); padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.bs-news-more:hover { color: var(--ink); border-color: var(--ink-3); }
+/* aufgeklappt: Bild wächst mit, kleines Motiv wird rechts abgeschnitten (object-position/preserveAspectRatio links) */
+.bs-news.offen .bs-news-pic { aspect-ratio: auto; align-self: stretch; }
+.bs-news.offen .bs-art { position: absolute; inset: 0; object-position: left center; }
+/* grosses Motiv (oder zu stark beschnitten): Bild ganz oben, darunter unscharf in seinen Farben weiter */
+.bs-news.gross-offen .bs-art { inset: 0 0 auto 0; height: var(--bs-news-h); object-fit: cover; z-index: 1; -webkit-mask-image: linear-gradient(#000 82%, transparent); mask-image: linear-gradient(#000 82%, transparent); }
+.bs-news-pic .bs-art-bg { display: none; }
+.bs-news.gross-offen .bs-art-bg { display: block; position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px); object-fit: cover; filter: blur(28px) brightness(.7) saturate(1.2); }
 .bs-news-body { padding: 18px 22px; min-width: 0; }
 .bs-news-title { font-size: 19px; font-weight: 650; }
 .bs-news-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 14px; margin: 6px 0 10px; }
 .bs-news-tag { font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
 .bs-news-list { margin: 0; padding-left: 18px; font-size: 13.5px; line-height: 1.55; color: var(--ink-2); }
 .bs-news-list li + li { margin-top: 4px; }
-@media (max-width: 1000px) { .bs { grid-template-columns: 178px minmax(0, 1fr); } .bs-main { padding: 0 28px 50px; } .bs-news { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .bs { grid-template-columns: var(--bsnavw, 178px) minmax(0, 1fr); } .bs-main { padding: 0 28px 50px; } .bs-news { grid-template-columns: 1fr; } }
 body.bs-open .pkgload.pl-corner { inset: auto calc(var(--rail-w) + 16px) 16px auto; } /* im Hauptmenü nicht über der Navigation */
 .bs-upd { display: flex; align-items: center; gap: 12px; margin: 22px 0 -8px; padding: 12px 14px 12px 16px; border: 1px solid var(--accent); border-left: 4px solid var(--accent); border-radius: 12px; background: color-mix(in srgb, var(--accent-soft) 70%, var(--paper)); box-shadow: 0 6px 20px rgba(47,107,98,.12); }
 .bs-upd .bs-ctitle { white-space: normal; }
@@ -1441,3 +1453,29 @@ body.zc-radiert .zc-ebene, body.zc-radiert .zc-seite { cursor: url("data:image/s
 .zc-seite canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .zc-seite .zc-sitzung { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 #btn-draw.on { background: var(--accent-soft); color: var(--accent); }
+
+/* ---------- Grössen ziehen (groesse.js): Seitenleiste, Hauptmenü, Feld rechts, Protokoll, Dialoge ---------- */
+.app { position: relative; }
+.tr-griff { position: absolute; z-index: 6; touch-action: none; }
+.tr-griff[hidden] { display: none !important; }
+.tr-griff-x { top: 0; bottom: 0; width: 8px; cursor: col-resize; }
+.tr-griff-y { left: 0; right: 0; height: 8px; cursor: row-resize; }
+.tr-griff::after { content: ""; position: absolute; background: transparent; transition: background .15s; }
+.tr-griff-x::after { top: 0; bottom: 0; left: 3px; width: 2px; }
+.tr-griff-y::after { left: 0; right: 0; top: 3px; height: 2px; }
+.tr-griff:hover::after, .tr-griff:active::after { background: var(--accent); }
+body.tr-ziehen { user-select: none; }
+body.tr-ziehen iframe { pointer-events: none; }
+body.tr-ziehen-x, body.tr-ziehen-x * { cursor: col-resize !important; }
+body.tr-ziehen-y, body.tr-ziehen-y * { cursor: row-resize !important; }
+.tr-griff-side { grid-column: 1 / 2; grid-row: 2 / 3; inset-inline-end: -4px; }
+.tr-griff-bs { grid-column: 1 / 2; grid-row: 1 / 2; inset-inline-end: -4px; z-index: 3; }
+.tr-griff-log { position: relative; display: none; flex: none; margin: -4px 0; z-index: 2; }
+.tr-griff-log:has(+ .pdf-log.open) { display: block; }
+.pdf-log.open.tr-fest { height: var(--logh); max-height: none; flex: none; }
+/* Ein langes Protokoll darf das PDF-Fenster nicht über das App-Fenster hinaus verlängern */
+body.desktop .app.with-pdf .pdfpane { min-height: 0; overflow: hidden; }
+#pdf-frame { min-height: 0; }
+.tr-griff-drawer { position: fixed; top: 0; bottom: 0; right: calc(var(--rail-w) + var(--drawer-w, 380px) - 4px); z-index: 76; display: none; }
+body.drawer-open .tr-griff-drawer { display: block; }
+.tr-dlg { resize: both; overflow: auto; max-width: 96vw; max-height: 92vh; min-width: 240px; min-height: 120px; }

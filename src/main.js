@@ -15,6 +15,7 @@ import { PKG_CATALOG, catalogEntry } from "./pkgcatalog.js";
 import { initSocial } from "./social.js";
 import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
+import { initGroesse } from "./groesse.js";
 import { initSteuerung } from "./steuerung.js";
 import { initBericht } from "./bericht.js";
 import { initAdminApp } from "./admin-app.js";
@@ -3654,6 +3655,7 @@ function geradeQuotes(scan) {
   // "Ubung am Wortanfang: nur in Texten ohne echte Umlaute ein Kürzel
   return /[äöüÄÖÜß]/.test(t) || !/"[aouAOU]\p{L}/u.test(t);
 }
+const DISPBREAK_LINE = "\\allowdisplaybreaks[1] % TexRay: Formeln umbrechen";
 const MACROS = [
   { name: "Gerade Anführungszeichen", line: QUOTE_LINE, re: { test: geradeQuotes }, def: /% TexRay: gerade Anf|\\shorthandoff\*?\{[^}]*"/, why: "Anführungszeichen wie im Editor" },
   { name: "Pfeile", line: ARROW_LINE, re: /[←→↔⇒⇔]/, def: /% TexRay: Pfeile/, why: "Pfeile im Text" },
@@ -3663,6 +3665,9 @@ const MACROS = [
   { name: "Bild hinter/vor dem Text", line: OVERLAY_LINE, re: /\\TR(hinten|vorne)\{/, def: /\\newcommand\s*\{?\\TRhinten\b/, why: "Bilder hinter oder vor dem Text" },
   { name: "Emoji", line: EMOJI_LINE, re: { test: hasEmoji }, def: /\\(newcommand|def|DeclareRobustCommand)\s*\{?\\TRemoji\b/, why: "Emojis im PDF" },
   { name: "Textumfluss", line: WRAP_FIX, re: /\\begin\{wrapfigure\}/, def: /\\TR@wfchk\b/, why: "Text neben Bildern" },
+  // amsmath bricht align & Co. sonst nie um: ein langer Rechenweg springt als Ganzes auf die nächste Seite und lässt ein Loch.
+  // [1] = nur umbrechen, wenn es sein muss.
+  { name: "\\allowdisplaybreaks", line: DISPBREAK_LINE, re: /\\begin\{(align|alignat|gather|flalign)\*?\}/, def: /\\allowdisplaybreaks\b/, why: "Lange Rechenwege über mehrere Seiten" },
   { name: "\\hlc", line: HLC_LINE, re: /\\hlc\{/, def: /\\(newcommand|def|renewcommand)\s*\{?\\hlc\b/, why: "Markieren" },
   // \indent wirkt in LaTeX nach Überschriften nicht (der erste Absatz wird dort nie eingerückt). TexRay sorgt dafür, dass \indent immer einrückt.
   { name: "\\indent", line: INDENT_LINE, re: /\\indent(?![a-zA-Z])/, def: /\\(renewcommand|let|def)\s*\{?\\indent\b/, why: "Einzug" },
@@ -5529,6 +5534,8 @@ if (invoke) {
     packages: () => { showTab("doc"); setTimeout(() => document.querySelector('[data-menu="m-pkgs"]')?.click(), 0); },
   });
   /* Symbolleiste rechts */
+  // Seitenleiste, Hauptmenü, Protokoll und Dialoge in der Grösse ziehen (gemerkt)
+  initGroesse({ store, tr, nachher: () => { applyMargins(); view.requestMeasure(); } });
   const rail = initRail({
     invoke, tr, el, store, toast, getLang, social, backstage,
     design: { open: () => design.open(), use: (c) => design.use(c), own: () => design.own(), get current() { return design.current; } },

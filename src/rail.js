@@ -1,6 +1,7 @@
 /* Schmale Symbolleiste ganz rechts (im Hauptmenü und im Editor). Ein Klick auf ein Symbol öffnet
    daneben ein Feld; ein zweiter Klick schliesst es wieder. */
 import { BUILTIN_PALETTES, resolveColors } from "./themes.js";
+import { griff } from "./groesse.js";
 
 export function initRail(ctx) {
   const { invoke, tr, el, store, toast, social, backstage, design, getLang } = ctx;
@@ -13,7 +14,7 @@ export function initRail(ctx) {
     { id: "activity", label: "Aktivität", icon: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>') },
     { id: "news", label: "Neuigkeiten", icon: S('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>') },
     { sep: true },
-    { id: "cheat", label: "Spickzettel", icon: S('<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 10.5h7M8.5 14h7M8.5 17.5h4"/><text x="8.3" y="8.4" font-size="4.6" font-weight="700" fill="currentColor" stroke="none">fx</text>') },
+    { id: "cheat", label: "Spickzettel", icon: S('<path d="M5.5 19.5V5a2 2 0 0 1 2-2H19v15H7.5a2 2 0 0 0 0 4H19"/><path d="M15.5 7h-5l2.6 3.2-2.6 3.3h5"/>') },
     { id: "search", label: "In allen Projekten suchen", icon: S('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>') },
     { id: "notes", label: "Notizen & Aufgaben", icon: S('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9l1.5 1.5 3-3M8.5 15h7"/>') },
     { sep: true, grow: true },
@@ -47,7 +48,11 @@ export function initRail(ctx) {
   document.body.appendChild(drawer);
   let current = null;
 
-  // Breite: im Hauptmenü bis knapp neben die Liste, im Editor fest
+  // Breite: im Hauptmenü bis knapp neben die Liste, im Editor 380 px – ausser man hat sie selbst gezogen
+  // (im Editor und im Hauptmenü getrennt gemerkt)
+  const eigenKey = () => (backstage.isOpen ? "drawerWBs" : "drawerW");
+  const eigen = { drawerW: store.get("drawerW", 0), drawerWBs: store.get("drawerWBs", 0) };
+  const maxDrawer = () => Math.max(300, innerWidth - rail.offsetWidth - 240);
   function layout() {
     let w = 380;
     if (backstage.isOpen) {
@@ -57,9 +62,17 @@ export function initRail(ctx) {
         w = Math.round(Math.max(340, Math.min(900, innerWidth - rail.offsetWidth - right)));
       }
     }
+    const e = eigen[eigenKey()];
+    if (e) w = Math.round(Math.max(300, Math.min(e, maxDrawer())));
     document.documentElement.style.setProperty("--drawer-w", w + "px");
   }
   addEventListener("resize", () => { if (current) layout(); });
+  document.body.appendChild(griff("tr-griff-drawer", {
+    store, tr, key: eigenKey, richtung: -1, laden: false,
+    groesse: () => drawer.offsetWidth || document.querySelector(".social-panel:not([hidden])")?.offsetWidth || 380,
+    setzen: (w) => { eigen[eigenKey()] = w; layout(); },
+    min: 300, max: maxDrawer,
+  }));
 
   function setOn(id) {
     current = id;
