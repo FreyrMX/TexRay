@@ -266,7 +266,7 @@ const EN = {
   "{0} enthält BibTeX-Einträge – biblatex liest sie nur aus einer .bib-Datei. Benenne sie im Dateibaum um (Rechtsklick → Umbenennen) in {1}": "{0} contains BibTeX entries – biblatex only reads them from a .bib file. Rename it in the file tree (right-click → Rename) to {1}",
   "{0} enthält ein fertiges Literaturverzeichnis (thebibliography) – schreibe dort statt \\printbibliography einfach \\input{{1}}": "{0} contains a ready-made bibliography (thebibliography) – write \\input{{1}} there instead of \\printbibliography",
   "Was ist neu:": "What's new:", "Alles klar": "Got it", "TexRay wurde auf Version {0} aktualisiert.": "TexRay was updated to version {0}.",
-  "Installiert": "Installed",
+  "Installiert": "Installed", "Ziehen ändert die Höhe der Leiste (Doppelklick: Standard)": "Drag to change the height of the bar (double-click: default)", "Ziehen verschiebt den Block": "Drag to move the block", "Klicken holt es zurück. Blöcke kannst du frei an eine andere Stelle ziehen.": "Click to bring it back. You can drag blocks freely to another place.", "Text neben Bildern": "Text beside images",
   "{0} Pakete eingebunden – waren schon installiert": "{0} packages added – they were already installed",
   "Paket eingebunden – war schon installiert": "Package added – it was already installed",
   /* Symbolleiste */

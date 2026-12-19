@@ -1403,7 +1403,7 @@ const ENV_LABEL = {
 const KASTEN_ENV = { TRmerksatz: "merk", TRdefinition: "satz", TRsatz: "satz", TRbeispiel: "satz", proof: "beweis" };
 // Zeilen, die Struktur sind (kein Fliesstext)
 const STRUCT_CMD = /^\\(begin|end|(sub)*section|chapter|paragraph|part|label|caption|centering|raggedright|raggedleft|maketitle|tableofcontents|listoffigures|listoftables|printbibliography|bibliography|bibliographystyle|addbibresource|includegraphics|TRhinten|TRvorne|vspace|newpage|clearpage|pagebreak|item|hline|input|include|newcommand|renewcommand|def|setlength|usepackage|bigskip|medskip|smallskip|par|\[|\]|schemestart|schemestop|setchemfig|definesubmol|addcontentsline|addtocontents|thispagestyle|pagestyle|appendix|setcounter|addtocounter|sisetup|hypersetup|printindex|frontmatter|mainmatter|backmatter|FloatBarrier)\b|^\\[\[\]]|^\$\$|^%/;
-const FORMAT_CLS = { textbf: "cm-bold", textit: "cm-italic", emph: "cm-italic", underline: "cm-underline", texttt: "cm-mono", sout: "cm-strike", textsuperscript: "cm-sup", textsubscript: "cm-sub" };
+const FORMAT_CLS = { textbf: "cm-bold", textit: "cm-italic", emph: "cm-italic", underline: "cm-underline", texttt: "cm-mono", sout: "cm-strike", textsuperscript: "cm-sup", textsubscript: "cm-sub", textsc: "cm-kapit", textsf: "cm-sans", fbox: "cm-fbox" };
 
 /* Code-Blöcke (verbatim, lstlisting, minted): Inhalt ist kein LaTeX – $, %, { usw. darin zählen nicht */
 const VERB_ENV = /^(verbatim|Verbatim|lstlisting|minted|comment)\*?$/;
@@ -1797,7 +1797,7 @@ function buildDecorations(state) {
   }
 
   /* Inline-Befehle */
-  const re = /\\(textbf|textit|emph|underline|texttt|sout|textsuperscript|textsubscript|cite|ref|eqref|autoref|pageref|label|includegraphics|url|footnote|caption)(\[[^\]]*\])?\{/g;
+  const re = /\\(textbf|textit|emph|underline|texttt|sout|textsuperscript|textsubscript|textsc|textsf|fbox|cite|ref|eqref|autoref|pageref|label|includegraphics|url|footnote|caption)(\[[^\]]*\])?\{/g;
   let m, fn = 0;
   const labels = new Set();
   for (const lm of text.matchAll(/\\label\{([^}]*)\}/g)) labels.add(lm[1]);
@@ -2064,7 +2064,7 @@ const snapFilter = EditorState.transactionFilter.of((tr) => {
   return [tr, { selection: { anchor: t }, sequential: true }];
 });
 /* Letztes Zeichen in fett usw. gelöscht: leere Formatierung gleich mit entfernen */
-const FMT_EMPTY_RE = /\\(textbf|textit|emph|underline|texttt|sout|textsuperscript|textsubscript)\{\}/g;
+const FMT_EMPTY_RE = /\\(textbf|textit|emph|underline|texttt|sout|textsuperscript|textsubscript|textsc|textsf|fbox)\{\}/g;
 const cleanEmptyFormat = EditorState.transactionFilter.of((tr) => {
   if (!tr.docChanged || !tr.isUserEvent("delete") || !tr.startState.field(writeDecorations, false)) return tr;
   const at = [];
@@ -4026,9 +4026,9 @@ function fillPkgPick() {
   list.scrollTop = y;
   pkgPickChanged();
 }
-function pkgOpen() { // noch nicht eingebundene und noch nicht installierte Pakete aus der Liste
-  const have = includedPkgs(), ready = prepReady();
-  return PKG_CATALOG.flatMap((g) => g.items).filter((it) => !have.has(it.name) && !pkgIsReady(it.name, ready));
+function pkgOpen() { // Pakete aus der Liste, die dieses Dokument noch nicht einbindet (installiert oder nicht)
+  const have = includedPkgs();
+  return PKG_CATALOG.flatMap((g) => g.items).filter((it) => !have.has(it.name));
 }
 function pkgPickChanged() {
   const open = pkgOpen(), n = pkgChecked.size + (document.getElementById("pkg-name").value.trim() ? 1 : 0);

@@ -262,6 +262,9 @@ body.desktop .tools { flex-wrap: nowrap; overflow: hidden; }
 
 /* ---------- Neue Formatierungen im Editor ---------- */
 .cm-strike { text-decoration: line-through; }
+.cm-kapit { font-variant: small-caps; }
+.cm-sans { font-family: "CMU Sans Serif", var(--sans, sans-serif); }
+.cm-fbox { outline: 1px solid currentColor; outline-offset: 1px; padding: 0 2px; }
 .cm-sup { vertical-align: super; font-size: .72em; line-height: 0; }
 .cm-sup, .cm-sub { white-space: nowrap; }
 .cm-sub { vertical-align: sub; font-size: .72em; line-height: 0; }
@@ -1481,12 +1484,12 @@ body.drawer-open .tr-griff-drawer { display: block; }
 .tr-dlg { resize: both; overflow: auto; max-width: 96vw; max-height: 92vh; min-width: 240px; min-height: 120px; }
 
 /* ---------- Menüleiste in Blöcken (ab 0.16, menueleiste.js) ---------- */
-#menue-leiste { display: flex; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 8px 0; min-height: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+#menue-leiste { position: relative; display: flex; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 8px 0; min-height: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
 #menue-leiste > .rpanel { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
 #menue-leiste > .rpanel[hidden] { display: none !important; }
 .mb { position: relative; display: flex; flex-direction: column; flex: none; padding: 0 8px; border-right: 1px solid var(--line); }
 .mb:last-child { border-right: 0; }
-.mb-inhalt { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); align-content: center; justify-items: start; align-items: center; gap: 2px 3px; min-height: 64px; }
+.mb-inhalt { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--mb-zeilen, 2), 30px); align-content: center; justify-items: start; align-items: center; gap: 2px 3px; min-height: calc(var(--mb-zeilen, 2) * 32px); }
 .mb-zelle { position: relative; display: inline-flex; align-items: center; }
 .mb-zelle.mb-feld { grid-row: span 2; }
 .mb-zelle.mb-feld > .rf:not(.rf-check) { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; align-items: center; gap: 3px 4px; margin: 0 4px 0 0; }
@@ -1497,7 +1500,23 @@ body.drawer-open .tr-griff-drawer { display: block; }
 .tools .mb-pfeil, .mb-pfeil { position: absolute; right: -4px; bottom: 1px; width: 17px; height: 17px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 4px; color: var(--ink-3); background: none; border: 0; cursor: pointer; }
 .tools .mb-pfeil:hover { background: var(--accent-soft); color: var(--accent); }
 .mb-sym { font-size: 13px; }
-.mb.mb-leer .mb-inhalt::before { content: "–"; color: var(--ink-4, var(--ink-3)); padding: 0 10px; grid-row: span 2; }
+.mb.mb-leer .mb-inhalt::before { content: "–"; color: var(--ink-4, var(--ink-3)); padding: 0 10px; grid-row: span var(--mb-zeilen, 2); }
+/* Leistenhöhe 1 Zeile: Felder mit Beschriftung daneben statt darüber */
+#menue-leiste.z1 .mb-zelle.mb-feld { grid-row: auto; }
+#menue-leiste.z1 .mb-zelle.mb-feld > .rf:not(.rf-check) { grid-template-rows: auto; }
+#menue-leiste.z1 .mb-zelle.mb-feld > .rf:not(.rf-check) > * { grid-row: 1 !important; grid-column: auto !important; }
+#menue-leiste.z1 .mb-inhalt { min-height: 32px; }
+/* Blöcke frei verschieben */
+.mb-fuss { cursor: grab; }
+.mb.zieht { z-index: 10; opacity: .9; background: var(--paper); box-shadow: 0 6px 20px rgba(0,0,0,.16); border-radius: 8px; cursor: grabbing; }
+#menue-leiste.zieht-block, #menue-leiste.zieht-block * { cursor: grabbing !important; user-select: none; }
+.mb-marke { position: fixed; z-index: 45; width: 2px; background: var(--accent); border-radius: 1px; pointer-events: none; }
+#menue-leiste > .rpanel.eng > .mb { margin-left: 0 !important; }
+/* Leistenhöhe ändern: unterer Rand */
+.mb-griff { position: absolute; left: 0; right: 0; bottom: -4px; height: 8px; cursor: ns-resize; z-index: 6; }
+.mb-griff::after { content: ""; position: absolute; left: 50%; bottom: 3px; width: 36px; height: 3px; margin-left: -18px; border-radius: 2px; background: var(--line); opacity: 0; transition: opacity .15s; }
+#menue-leiste:hover .mb-griff::after, #menue-leiste.hoehe-zieht .mb-griff::after { opacity: 1; }
+#menue-leiste.hoehe-zieht, #menue-leiste.hoehe-zieht * { cursor: ns-resize !important; user-select: none; }
 .tools .mb-zu { display: none; }
 .mb.zu { padding: 0 4px; justify-content: center; }
 .mb.zu > .mb-inhalt, .mb.zu > .mb-fuss { display: none; }
@@ -1577,3 +1596,5 @@ kbd.lx-befehl { border: 1px solid var(--line); border-radius: 4px; padding: 0 5p
 .lx-ort { color: var(--ink-3); font-size: 11.5px; margin-top: 2px; }
 .lx-mehr { margin: 6px auto; border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 12px; color: var(--ink-2); cursor: pointer; }
 .lx-tipp { margin: 10px 2px; }
+/* Block mit freier Lücke davor: eigene Trennlinie links */
+#menue-leiste > .rpanel:not(.eng) > .mb[style*="margin-left"] { border-left: 1px solid var(--line); }

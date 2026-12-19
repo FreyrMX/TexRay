@@ -2,7 +2,7 @@
    Die bestehenden Knöpfe und Felder liegen in #menue-teile (template.html) und werden nur
    umgehängt, nie neu erzeugt – so bleiben alle Klick-Behandlungen aus main.js erhalten.
    Neue Funktionen (el.befehl) bekommen hier einen eigenen Knopf. */
-import { MENUE, anordnung, setzeSicht, verschiebe, zuruecksetzen, findeEl, leer } from "./menue.js";
+import { MENUE, anordnung, setzeSicht, verschiebe, zuruecksetzen, findeEl, leer, setzeAbstand, setzeZeilen, zeilen } from "./menue.js";
 
 const ICO_BLOECKE = new Set(["b-absatz", "b-schrift", "b-farbe"]);
 const html = (tag, cls, inner) => { const e = document.createElement(tag); if (cls) e.className = cls; if (inner != null) e.innerHTML = inner; return e; };
@@ -76,19 +76,11 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
     pfeil.addEventListener("click", () => fenster(block.id));
     fuss.appendChild(pfeil);
     b.append(zu, inhalt, fuss);
-    // Anpassen: Blöcke ziehen
-    b.addEventListener("dragstart", (e) => { if (!anpassen) return e.preventDefault(); e.dataTransfer.setData("text/x-texray-block", block.id); b.classList.add("zieht"); });
-    b.addEventListener("dragend", () => b.classList.remove("zieht"));
-    b.addEventListener("dragover", (e) => { if (anpassen && e.dataTransfer.types.includes("text/x-texray-block")) { e.preventDefault(); b.classList.add("ziel"); } });
-    b.addEventListener("dragleave", () => b.classList.remove("ziel"));
-    b.addEventListener("drop", (e) => {
-      b.classList.remove("ziel");
-      const id = e.dataTransfer.getData("text/x-texray-block");
-      if (!anpassen || !id || id === block.id) return;
-      e.preventDefault();
-      const folge = [...panels.get(tabId).querySelectorAll(":scope > .mb")].map((x) => x.dataset.block);
-      a = verschiebe(a, MENUE, tabId, id, folge.indexOf(block.id));
-      speichern(); zeichnen();
+    // Blöcke frei verschieben: am Namen unten jederzeit, im Anpassen-Modus am ganzen Block
+    b.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 || e.target.closest(".mb-pfeil, .mb-x")) return;
+      if (!anpassen && !e.target.closest(".mb-fuss")) return;
+      ziehen(e, b, block, tabId);
     });
     bloecke.set(block.id, b);
     return b;
@@ -104,6 +96,83 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
   const ablage = html("div", "mb-ablage");
   ablage.hidden = true;
   leiste.after(ablage);
+
+  /* ---------- Ziehen: neue Stelle und freie Lücke ---------- */
+  const px = (v) => parseFloat(v) || 0;
+  function zielFuer(p, b, links) {
+    const rb = b.getBoundingClientRect(), cb = getComputedStyle(b);
+    const breite = rb.width + px(cb.marginLeft) + px(cb.marginRight);
+    const alle = [...p.querySelectorAll(":scope > .mb")];
+    const ib = alle.indexOf(b);
+    const andere = alle.filter((x) => x !== b).map((x) => {
+      const r = x.getBoundingClientRect(), c = getComputedStyle(x), weg = alle.indexOf(x) > ib ? breite : 0;
+      return { x, l: r.left - weg, r: r.right - weg + px(c.marginRight) };
+    });
+    const mitte = links + rb.width / 2;
+    let index = 0;
+    while (index < andere.length && (andere[index].l + andere[index].r) / 2 < mitte) index++;
+    const rp = p.getBoundingClientRect();
+    const vorher = index > 0 ? andere[index - 1].r : rp.left + px(getComputedStyle(p).paddingLeft);
+    const rand = anpassen ? px(getComputedStyle(b).marginRight) : 0;
+    return { index, luecke: links - vorher - rand, x: Math.max(vorher, links) };
+  }
+  let nachZiehen = false;
+  function ziehen(e, b, block, tabId) {
+    const p = panels.get(tabId), sx = e.clientX, sy = e.clientY, r0 = b.getBoundingClientRect();
+    let aktiv = false, marke = null, ziel = null;
+    const bewegt = (ev) => {
+      const dx = ev.clientX - sx;
+      if (!aktiv) {
+        if (Math.abs(dx) < 5 && Math.abs(ev.clientY - sy) < 5) return;
+        aktiv = true;
+        b.classList.add("zieht"); leiste.classList.add("zieht-block");
+        marke = html("div", "mb-marke"); document.body.appendChild(marke);
+        leiste.querySelectorAll(".mb.auf").forEach((x) => x.classList.remove("auf"));
+      }
+      b.style.transform = `translateX(${dx}px)`;
+      ziel = zielFuer(p, b, r0.left + dx);
+      const rp = p.getBoundingClientRect();
+      Object.assign(marke.style, { left: ziel.x - 1 + "px", top: rp.top + 2 + "px", height: rp.height - 4 + "px" });
+    };
+    const los = () => {
+      removeEventListener("pointermove", bewegt); removeEventListener("pointerup", los); removeEventListener("pointercancel", los);
+      if (!aktiv) return;
+      marke.remove(); b.classList.remove("zieht"); leiste.classList.remove("zieht-block"); b.style.transform = "";
+      nachZiehen = true; setTimeout(() => (nachZiehen = false), 0);
+      if (!ziel) return;
+      a = verschiebe(a, MENUE, tabId, block.id, ziel.index);
+      a = setzeAbstand(a, block.id, ziel.luecke);
+      speichern(); zeichnen();
+    };
+    addEventListener("pointermove", bewegt); addEventListener("pointerup", los); addEventListener("pointercancel", los);
+  }
+  leiste.addEventListener("click", (e) => { if (nachZiehen) { e.stopPropagation(); e.preventDefault(); } }, true);
+
+  /* ---------- Leistenhöhe: unteren Rand ziehen (1–4 Zeilen), Doppelklick = Standard ---------- */
+  const griff = html("div", "mb-griff");
+  griff.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    e.preventDefault();
+    const sy = e.clientY, z0 = zeilen(a);
+    let z = z0;
+    leiste.classList.add("hoehe-zieht");
+    const bewegt = (ev) => {
+      const n = Math.min(4, Math.max(1, z0 + Math.round((ev.clientY - sy) / 32)));
+      if (n !== z) { z = n; setzeHoehe(z); }
+    };
+    const los = () => {
+      removeEventListener("pointermove", bewegt); removeEventListener("pointerup", los);
+      leiste.classList.remove("hoehe-zieht");
+      if (z !== z0) { a = setzeZeilen(a, z); speichern(); zeichnen(); }
+    };
+    addEventListener("pointermove", bewegt); addEventListener("pointerup", los);
+  });
+  griff.addEventListener("dblclick", () => { a = setzeZeilen(a, 2); speichern(); zeichnen(); });
+  function setzeHoehe(z) {
+    leiste.style.setProperty("--mb-zeilen", z);
+    leiste.classList.toggle("z1", z === 1);
+    passen();
+  }
 
   function aktuellerTab() {
     const p = [...panels.values()].find((x) => !x.hidden);
@@ -121,18 +190,19 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
         leiste.appendChild(p);
       }
       const p = panels.get(tab.id);
-      for (const { block, sichtbar, versteckt } of bl) {
+      for (const { block, sichtbar, versteckt, abstand } of bl) {
         const b = blockFuer(block, tab.id);
+        b.style.marginLeft = abstand ? abstand + "px" : "";
         const inhalt = b.querySelector(".mb-inhalt");
         const zs = sichtbar.map(zelleFuer).filter(Boolean);
         inhalt.replaceChildren(...zs);
         for (const el of versteckt) { const z = zelleFuer(el); if (z) teile.appendChild(z); }
         b.classList.toggle("mb-leer", !zs.length);
-        b.draggable = anpassen;
         p.appendChild(b);
       }
     }
-    leiste.appendChild(rechts);
+    leiste.append(rechts, griff);
+    setzeHoehe(zeilen(a));
     leiste.classList.toggle("anpassen", anpassen);
     knopfAnpassen.classList.toggle("an", anpassen);
     knopfAnpassen.querySelector("span").textContent = tr(anpassen ? "Fertig" : "Menü anpassen");
@@ -157,6 +227,8 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
     }
     for (const z of zellen.values()) z.querySelector(".mb-x").title = tr("Ausblenden");
     knopfAnpassen.title = tr("Blöcke umordnen und Knöpfe aus- oder einblenden");
+    griff.title = tr("Ziehen ändert die Höhe der Leiste (Doppelklick: Standard)");
+    for (const b of bloecke.values()) b.querySelector(".mb-fuss").title = tr("Ziehen verschiebt den Block");
   }
 
   function zeichneAblage(ord = anordnung(MENUE, a, istDesk)) {
@@ -172,7 +244,7 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
       ablage.appendChild(k);
     }
     if (!weg.length) ablage.appendChild(html("span", "mb-hinweis", tr("nichts – mit × blendest du Knöpfe aus")));
-    else ablage.appendChild(html("span", "mb-hinweis", tr("Klicken holt es zurück. Blöcke kannst du an eine andere Stelle ziehen.")));
+    else ablage.appendChild(html("span", "mb-hinweis", tr("Klicken holt es zurück. Blöcke kannst du frei an eine andere Stelle ziehen.")));
   }
 
   function setze(elId, sichtbar) { a = setzeSicht(a, elId, sichtbar); speichern(); zeichnen(); }
@@ -183,7 +255,9 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
     const p = panels.get(aktuellerTab());
     if (!p) return;
     p.querySelectorAll(".mb.zu").forEach((b) => b.classList.remove("zu", "auf"));
+    p.classList.remove("eng");
     if (anpassen) return;
+    if (p.scrollWidth > p.clientWidth + 1) p.classList.add("eng"); // zu schmal: zuerst die freien Lücken weglassen
     const offen = [...p.querySelectorAll(":scope > .mb")];
     let i = offen.length - 1;
     while (i >= 0 && p.scrollWidth > p.clientWidth + 1) offen[i--].classList.add("zu");

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { MENUE, leer, anordnung, setzeSicht, verschiebe, zuruecksetzen, findeEl } from "../src/menue.js";
+import { MENUE, leer, anordnung, setzeSicht, verschiebe, zuruecksetzen, findeEl, setzeAbstand, setzeZeilen, zeilen } from "../src/menue.js";
 
 const AUSGEBLENDET = [
   "Begriffsliste", "Listenstil", "Code-Block", "Überschrift ohne Nummer", "Kapitälchen", "Schreibmaschine", "Serifenlos",
@@ -118,4 +118,35 @@ test("findeEl findet Tab, Block und Element", () => {
   assert.equal(f.block.name, "Kästen");
   assert.equal(f.el, e);
   assert.equal(findeEl(MENUE, "nix"), null);
+});
+
+test("setzeAbstand: Lücke vor einem Block, gerundet und begrenzt", () => {
+  const b = MENUE[0].bloecke[2].id;
+  let a = setzeAbstand(leer(), b, 87.6);
+  assert.equal(anordnung(MENUE, a, true)[0].bloecke[2].abstand, 88);
+  assert.equal(anordnung(MENUE, a, true)[0].bloecke[1].abstand, 0);
+  a = setzeAbstand(a, b, 5000);
+  assert.equal(a.abstand[b], 1200);
+  a = setzeAbstand(a, b, 3); // kleine Lücken rasten auf 0 ein
+  assert.equal(b in a.abstand, false);
+  assert.equal(setzeAbstand(leer(), "nix", 50).abstand.nix, undefined);
+});
+
+test("Abstand bleibt beim Verschieben, zuruecksetzen löscht ihn nur im Tab", () => {
+  const s = MENUE[0].bloecke[1].id, i = MENUE[1].bloecke[1].id;
+  let a = setzeAbstand(setzeAbstand(leer(), s, 40), i, 60);
+  a = verschiebe(a, MENUE, "start", s, 0);
+  assert.equal(a.abstand[s], 40);
+  a = zuruecksetzen(a, MENUE, "start");
+  assert.equal(s in a.abstand, false);
+  assert.equal(a.abstand[i], 60);
+});
+
+test("Leistenhöhe: 1 bis 4 Zeilen, Standard 2, alte Speicherstände ohne Feld", () => {
+  assert.equal(zeilen(leer()), 2);
+  assert.equal(zeilen({ v: 1, reihenfolge: {}, sicht: {} }), 2);
+  assert.equal(zeilen(setzeZeilen(leer(), 3)), 3);
+  assert.equal(zeilen(setzeZeilen(leer(), 9)), 4);
+  assert.equal(zeilen(setzeZeilen(leer(), 0)), 1);
+  assert.equal(zeilen(zuruecksetzen(setzeZeilen(leer(), 3), MENUE, "start")), 3);
 });

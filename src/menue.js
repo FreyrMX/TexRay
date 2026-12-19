@@ -161,9 +161,13 @@ export const MENUE = [
   ] },
 ];
 
-export const leer = () => ({ v: 1, reihenfolge: {}, sicht: {} });
+export const leer = () => ({ v: 1, reihenfolge: {}, sicht: {}, abstand: {} });
 
-const kopie = (a) => ({ v: 1, reihenfolge: { ...(a && a.reihenfolge) }, sicht: { ...(a && a.sicht) } });
+const kopie = (a) => {
+  const n = { v: 1, reihenfolge: { ...(a && a.reihenfolge) }, sicht: { ...(a && a.sicht) }, abstand: { ...(a && a.abstand) } };
+  if (a && a.zeilen) n.zeilen = a.zeilen;
+  return n;
+};
 const passt = (e, istDesk) => !e.nur || e.nur === (istDesk ? "desk" : "web");
 
 /** Reihenfolge der Blöcke eines Tabs: gespeicherte zuerst, unbekannte ids weg,
@@ -187,7 +191,7 @@ export function anordnung(menue, a, istDesk) {
     bloecke: blockFolge(tab, a && a.reihenfolge && a.reihenfolge[tab.id]).map((block) => {
       const el = block.el.filter((e) => passt(e, istDesk));
       const zeigt = (e) => (e.id in sicht ? !!sicht[e.id] : e.standard);
-      return { block, sichtbar: el.filter(zeigt), versteckt: el.filter((e) => !zeigt(e)) };
+      return { block, sichtbar: el.filter(zeigt), versteckt: el.filter((e) => !zeigt(e)), abstand: (a && a.abstand && a.abstand[block.id]) || 0 };
     }),
   }));
 }
@@ -217,6 +221,24 @@ export function verschiebe(a, menue, tabId, blockId, zielIndex) {
 export function zuruecksetzen(a, menue, tabId) {
   const n = kopie(a), tab = menue.find((t) => t.id === tabId);
   delete n.reihenfolge[tabId];
-  if (tab) for (const b of tab.bloecke) for (const e of b.el) delete n.sicht[e.id];
+  if (tab) for (const b of tab.bloecke) { delete n.abstand[b.id]; for (const e of b.el) delete n.sicht[e.id]; }
+  return n;
+}
+
+/** Freie Lücke (in px) links vor einem Block – so lassen sich Blöcke frei in der Leiste verteilen */
+export function setzeAbstand(a, blockId, px) {
+  const n = kopie(a);
+  if (!MENUE.some((t) => t.bloecke.some((b) => b.id === blockId))) return n;
+  const w = Math.round(Math.min(1200, Math.max(0, +px || 0)));
+  if (w < 8) delete n.abstand[blockId]; else n.abstand[blockId] = w;
+  return n;
+}
+
+/** Leistenhöhe: Anzahl Knopf-Zeilen pro Block (1–4, Standard 2) */
+export const zeilen = (a) => (a && a.zeilen) || 2;
+export function setzeZeilen(a, z) {
+  const n = kopie(a);
+  const r = Math.round(+z);
+  n.zeilen = Number.isFinite(r) ? Math.min(4, Math.max(1, r)) : 2;
   return n;
 }
