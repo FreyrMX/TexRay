@@ -55,6 +55,9 @@
     "externalBin": [
       "binaries/tectonic"
     ],
+    "resources": {
+      "woerterbuecher/*": "woerterbuecher/"
+    },
     "windows": {
       "nsis": {
         "languages": [

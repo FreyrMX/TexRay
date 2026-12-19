@@ -17,6 +17,7 @@ import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
 import { initGroesse } from "./groesse.js";
 import { initKontextmenue } from "./kontextmenue.js";
+import { woerterIn, neuerSpeicher } from "./rechtschreibung.js";
 import { siAnzeige } from "./einheiten.js";
 import { initMenueleiste } from "./menueleiste.js";
 import { BEFEHLE, NEUE_PKG_RULES, NEUE_MAKROS, NEUE_ENV_LABEL } from "./neue-befehle.js";
@@ -3426,9 +3427,66 @@ const spellComp = new Compartment();
 const spellOn = () => store.get("spell", true);
 let spellKey = "";
 function spellAttrs(code) {
-  return EditorView.contentAttributes.of({ spellcheck: spellOn() && !code ? "true" : "false", autocorrect: "on" });
+  // In der Desktop-App prüft TexRay selbst (rsPlugin unten); die Prüfung von Windows bleibt dort aus
+  return EditorView.contentAttributes.of({ spellcheck: spellOn() && !code && !invoke ? "true" : "false", autocorrect: "on" });
+}
+/* Eigene Rechtschreibprüfung (Desktop, rechtschreibung.rs + rechtschreibung.js): sofort, bleibt beim Neuzeichnen stehen,
+   nur Fliesstext (Maske der Wortzählung), Sprache = Dokumentsprache. Eigene Wörter bleiben gespeichert, «Ignorieren» bis zum Neustart. */
+const rsSpeicher = neuerSpeicher((sprache, woerter) => invoke("rs_pruefe", { sprache, woerter }));
+const rsEigene = new Set(store.get("eigeneWoerter", []));
+const rsIgnoriert = new Set();
+const rsSprache = () => docLang();
+const rsMark = Decoration.mark({ class: "cm-tippfehler" });
+let rsMaske = { doc: null, text: "" };
+function rsMaskeFuer(st) {
+  if (rsMaske.doc !== st.doc) rsMaske = { doc: st.doc, text: wcMask(st.doc.toString(), WC_ALL) };
+  return rsMaske.text;
+}
+const rsAnstoss = StateEffect.define(), rsFertig = StateEffect.define();
+const rsPlugin = ViewPlugin.fromClass(class {
+  constructor(v) { this.deco = Decoration.none; this.t = 0; this.tippt = false; this.plan(v, 300); }
+  update(u) {
+    if (u.docChanged) { this.deco = this.deco.map(u.changes); this.tippt = u.transactions.some((t) => t.isUserEvent("input") || t.isUserEvent("delete")); }
+    else if (u.selectionSet) this.tippt = false;
+    const anstoss = u.transactions.some((t) => t.effects.some((e) => e.is(rsAnstoss)));
+    if (u.docChanged || u.viewportChanged || anstoss || (u.selectionSet && !u.docChanged)) this.plan(u.view, u.docChanged ? 350 : 120);
+  }
+  plan(v, ms) { clearTimeout(this.t); this.t = setTimeout(() => this.lauf(v).catch(() => {}), ms); }
+  destroy() { clearTimeout(this.t); }
+  async lauf(v) {
+    const sp = rsSprache(), st = v.state;
+    if (!invoke || !spellOn() || docClosed || app.classList.contains("mode-code")) {
+      if (this.deco.size) { this.deco = Decoration.none; v.dispatch({ effects: rsFertig.of(null) }); }
+      return;
+    }
+    const maske = rsMaskeFuer(st), ws = [], schon = new Set();
+    for (const { from, to } of v.visibleRanges)
+      for (const w of woerterIn(maske, Math.max(0, from - 300), Math.min(maske.length, to + 300))) if (!schon.has(w.von)) { schon.add(w.von); ws.push(w); }
+    await rsSpeicher.nachfragen(sp, ws.map((w) => w.wort));
+    if (v.state.doc !== st.doc) return this.plan(v, 150);
+    const kopf = v.state.selection.main.head;
+    const marks = ws.filter((w) => rsSpeicher.falsch(sp, w.wort) && !rsEigene.has(w.wort) && !rsIgnoriert.has(w.wort)
+      && !(this.tippt && kopf >= w.von && kopf <= w.bis)) // das Wort, das gerade getippt wird, noch nicht anstreichen
+      .map((w) => rsMark.range(w.von, w.bis));
+    this.deco = Decoration.set(marks, true);
+    v.dispatch({ effects: rsFertig.of(null) });
+  }
+}, { decorations: (p) => p.deco });
+/** Ist das Wort an dieser Stelle angestrichen? → {von, bis, wort} */
+function rsWortBei(pos) {
+  const p = view.plugin(rsPlugin);
+  let treffer = null;
+  p && p.deco.between(Math.max(0, pos - 1), pos + 1, (a, b) => { if (a <= pos && pos <= b) treffer = { von: a, bis: b, wort: view.state.sliceDoc(a, b) }; });
+  return treffer;
+}
+function rsNeuPruefen() { view.dispatch({ effects: rsAnstoss.of(null) }); }
+function rsHinzufuegen(wort) {
+  rsEigene.add(wort);
+  store.set("eigeneWoerter", [...rsEigene].slice(-5000));
+  rsNeuPruefen();
 }
 function spellSync() {
+  setTimeout(() => { try { rsNeuPruefen(); } catch {} }, 0); // Sprache, Modus oder Schalter geändert
   setTimeout(() => { // nie mitten in einem Editor-Update umkonfigurieren
     const code = document.querySelector(".app").classList.contains("mode-code");
     const key = `${spellOn()}|${code}|${docLang()}`;
@@ -3599,6 +3657,7 @@ const view = new EditorView({
       ]),
       modeComp.of(writeMode),
       spellComp.of([]),
+      rsPlugin,
       pageBreaks,
       tabHang,
       autoLabel,
@@ -5692,7 +5751,7 @@ if (invoke) {
     },
   });
   /* Rechtsklick im Dokument: eigenes Menü (Umschalt + Rechtsklick = Windows-Menü mit Rechtschreibvorschlägen) */
-  initKontextmenue({ tr, toast, editorEintraege: (e, { lesen, schreiben }) => {
+  initKontextmenue({ tr, toast, editorEintraege: async (e, { lesen, schreiben }) => {
     const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
     const s0 = view.state.selection.main;
     if (pos != null && (s0.empty || pos < s0.from || pos > s0.to)) view.dispatch({ selection: { anchor: pos } });
@@ -5701,8 +5760,24 @@ if (invoke) {
     const wort = hat ? view.state.sliceDoc(sel.from, sel.to) : (() => { const w = view.state.wordAt(sel.head); return w ? view.state.sliceDoc(w.from, w.to) : ""; })();
     const such = wort.replace(/\s+/g, " ").trim().slice(0, 40);
     const act = (a) => () => { view.focus(); ACTIONS[a](view); };
+    // Angestrichenes Wort: Vorschläge der eigenen Rechtschreibprüfung zuoberst
+    const fehler = !code && !zu && invoke ? rsWortBei(sel.empty ? sel.head : sel.from) : null;
+    let rs = [];
+    if (fehler) {
+      let vs = [];
+      try { vs = await invoke("rs_vorschlaege", { sprache: rsSprache(), wort: fehler.wort }); } catch {}
+      const ersetze = (t) => () => { view.focus(); view.dispatch({ changes: { from: fehler.von, to: fehler.bis, insert: t }, selection: { anchor: fehler.von + t.length }, userEvent: "input" }); };
+      rs = [
+        ...(vs.length ? vs.map((v) => ({ text: v, art: "vorschlag", tun: ersetze(v) })) : [{ text: tr("Keine Vorschläge"), aus: true, tun: () => {} }]),
+        "-",
+        { text: tr("Zum Wörterbuch hinzufügen"), tun: () => rsHinzufuegen(fehler.wort) },
+        { text: tr("Ignorieren"), tun: () => { rsIgnoriert.add(fehler.wort); rsNeuPruefen(); } },
+        "-",
+      ];
+    }
     const text = (t) => view.dispatch(view.state.replaceSelection(t), { userEvent: "input" });
     return [
+      ...rs,
       { text: tr("Ausschneiden"), kurz: "Strg+X", aus: !hat || zu, tun: async () => { if (await schreiben(view.state.sliceDoc(sel.from, sel.to))) text(""); } },
       { text: tr("Kopieren"), kurz: "Strg+C", aus: !hat, tun: () => schreiben(view.state.sliceDoc(sel.from, sel.to)) },
       { text: tr("Einfügen"), kurz: "Strg+V", aus: zu, tun: async () => { const t = await lesen(); if (t != null) { view.focus(); text(t); } } },
@@ -5725,7 +5800,7 @@ if (invoke) {
         "-",
       ] : []),
       ...(such ? [{ text: tr("Im Lexikon suchen: «{0}»", such.length > 22 ? such.slice(0, 21) + "…" : such), tun: () => rail.lexikonSuche(such) }] : []),
-      ...(!code && store.get("spell", true) ? [{ text: tr("Rechtschreibvorschläge: Umschalt + Rechtsklick"), aus: true, tun: () => {} }] : []),
+      ...(!code && !invoke && store.get("spell", true) ? [{ text: tr("Rechtschreibvorschläge: Umschalt + Rechtsklick"), aus: true, tun: () => {} }] : []),
     ];
   } });
   backstage.onUpdateHook = (u) => rail.onUpdate(u);

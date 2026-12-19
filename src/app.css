@@ -1607,3 +1607,6 @@ kbd.lx-befehl { border: 1px solid var(--line); border-radius: 4px; padding: 0 5p
 .kx-menu .mi-row:disabled .kx-kurz { opacity: .6; }
 .kx-kurz { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; }
 .kx-trenn { height: 1px; margin: 4px 6px; background: var(--line); }
+/* Eigene Rechtschreibprüfung */
+.cm-tippfehler { text-decoration: underline wavy #d33; text-decoration-thickness: 1px; text-decoration-skip-ink: none; text-underline-offset: 3px; }
+.kx-menu .kx-vorschlag .kx-text { font-weight: 600; }

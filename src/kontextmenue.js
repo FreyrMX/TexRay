@@ -1,12 +1,12 @@
 /* TexRay – Rechtsklick-Menü im TexRay-Stil (ab 0.16)
    Im Dokument: Ausschneiden/Kopieren/Einfügen, Formatieren, Einfügen von Formel, Verweis usw., Lexikon-Suche.
    In Textfeldern: Ausschneiden/Kopieren/Einfügen/Alles auswählen. Sonst: kein Browser-Menü (Neu laden, Drucken … passen nicht in eine App).
-   Umschalt + Rechtsklick zeigt weiterhin das Windows-Menü – dort stehen die Rechtschreibvorschläge. */
+   Rechtschreibvorschläge kommen in der Desktop-App von TexRay selbst; Umschalt + Rechtsklick zeigt das Windows-Menü. */
 
 const TEXTFELD = /^(text|search|email|url|tel|number|password|)$/;
 
 export function initKontextmenue({ tr, toast, editorEintraege }) {
-  let offen = null;
+  let offen = null, aufruf = 0;
   function zu() {
     if (!offen) return;
     offen.remove(); offen = null;
@@ -39,7 +39,7 @@ export function initKontextmenue({ tr, toast, editorEintraege }) {
     for (const e of liste) {
       if (e === "-") { m.appendChild(Object.assign(document.createElement("div"), { className: "kx-trenn" })); continue; }
       const b = document.createElement("button");
-      b.className = "mi-row"; b.type = "button"; b.setAttribute("role", "menuitem");
+      b.className = "mi-row" + (e.art ? " kx-" + e.art : ""); b.type = "button"; b.setAttribute("role", "menuitem");
       b.setAttribute("data-notr", "");
       const t = document.createElement("span"); t.className = "kx-text"; t.textContent = e.text; b.appendChild(t);
       if (e.kurz) { const k = document.createElement("span"); k.className = "kx-kurz"; k.textContent = e.kurz; b.appendChild(k); }
@@ -51,7 +51,7 @@ export function initKontextmenue({ tr, toast, editorEintraege }) {
     document.body.appendChild(m);
     const r = m.getBoundingClientRect();
     m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + "px";
-    m.style.top = Math.max(6, y + r.height > innerHeight - 6 ? y - r.height : y) + "px";
+    m.style.top = Math.max(6, y + r.height > innerHeight - 6 ? (y - r.height >= 6 && y > innerHeight / 2 ? y - r.height : innerHeight - r.height - 6) : y) + "px";
     offen = m;
     setTimeout(() => {
       document.addEventListener("mousedown", aussen, true);
@@ -89,7 +89,8 @@ export function initKontextmenue({ tr, toast, editorEintraege }) {
     if (!t) return;
     if (t.closest(".cm-editor")) {
       e.preventDefault();
-      zeige(e.clientX, e.clientY, editorEintraege(e, { lesen, schreiben }));
+      const x = e.clientX, y = e.clientY, nr = ++aufruf;
+      Promise.resolve(editorEintraege(e, { lesen, schreiben })).then((l) => { if (nr === aufruf) zeige(x, y, l); }).catch(() => {});
       return;
     }
     const f = t.closest("input, textarea");

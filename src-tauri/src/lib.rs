@@ -1,6 +1,7 @@
 mod projects;
 mod export;
 mod sandkasten;
+mod rechtschreibung;
 use base64::Engine;
 use serde::Serialize;
 use std::ffi::OsString;
@@ -886,6 +887,10 @@ pub fn run() {
             // nach dem Leeren des Temp-Ordners neu, und sonst würde das erste PDF darauf warten.
             let h = app.handle().clone();
             std::thread::spawn(move || export::biber_ready(&h));
+            // Wörterbücher der eigenen Rechtschreibprüfung (Ressourcen, eigene Lizenzen) im Hintergrund laden
+            if let Ok(r) = app.path().resource_dir() {
+                rechtschreibung::starten(r.join("woerterbuecher"));
+            }
             if let Some(w) = app.get_webview_window("main") {
                 if let (Ok(Some(m)), Ok(size)) = (w.current_monitor(), w.outer_size()) {
                     let area = m.work_area();
@@ -901,7 +906,8 @@ pub fn run() {
             projects::create_entry, projects::rename_entry, projects::move_entry, projects::delete_entry, projects::delete_project,
             projects::set_main, projects::import_files, projects::read_project_files, projects::search_projects, projects::write_shared_file, projects::write_project_file, projects::preview_file, projects::project_keys, projects::project_texts,
             export::pandoc_available, export::install_pandoc, export::export_docx,
-            export::biber_available, export::install_biber])
+            export::biber_available, export::install_biber,
+            rechtschreibung::rs_pruefe, rechtschreibung::rs_vorschlaege, rechtschreibung::rs_bereit])
         .run(tauri::generate_context!())
         .expect("TexRay konnte nicht gestartet werden");
 }

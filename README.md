@@ -51,4 +51,4 @@ The PDF is saved next to the `.tex` file. For the very first PDF, Tectonic downl
 
 ## License
 
-TexRay is released under the [MIT License](LICENSE). Tectonic, KaTeX, CodeMirror and the other libraries keep their own licenses.
+TexRay is released under the [MIT License](LICENSE). Tectonic, KaTeX, CodeMirror and the other libraries keep their own licenses. The spell-checking dictionaries in `src-tauri/woerterbuecher/` are separate data files under the GPL (German) and LGPL (English), see the README there.

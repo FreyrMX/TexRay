@@ -51,4 +51,4 @@ Das PDF landet neben der `.tex`-Datei. Beim allerersten PDF lädt Tectonic die n
 
 ## Lizenz
 
-TexRay steht unter der [MIT-Lizenz](LICENSE). Tectonic, KaTeX, CodeMirror und die übrigen Bibliotheken behalten ihre eigenen Lizenzen.
+TexRay steht unter der [MIT-Lizenz](LICENSE). Tectonic, KaTeX, CodeMirror und die übrigen Bibliotheken behalten ihre eigenen Lizenzen. Die Wörterbücher der Rechtschreibprüfung in `src-tauri/woerterbuecher/` sind eigene Datendateien unter der GPL (Deutsch) und LGPL (Englisch), siehe die README dort.
