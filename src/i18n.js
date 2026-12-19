@@ -699,6 +699,7 @@ const EN = {
   "Admin-Seite öffnen": "Open admin page",
   "Ankündigungen, Mindestversion, Schalter und Tester stellst du auf der Admin-Seite ein.": "Announcements, minimum version, switches and testers are set on the admin page.",
   /* Menü in Blöcken (0.16) */
+  "Das Menü ist neu geordnet – mit ✎ Menü anpassen stellst du es dir ein.": "The menu has been reorganised – use ✎ Customise menu to set it up the way you like.",
   "Überschriften und normaler Text": "Headings and normal text",
   "Links, zentriert, rechts, Blocksatz": "Left, centred, right, justified",
   "Eingerückter Absatz für Zitate": "Indented paragraph for quotations",

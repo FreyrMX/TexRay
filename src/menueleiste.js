@@ -271,6 +271,22 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
     return true;
   }
 
+  /* Einmaliger Hinweis nach dem Update: Sprechblase unter «Menü anpassen» */
+  function hinweis(text) {
+    const r = knopfAnpassen.getBoundingClientRect();
+    if (!r.width) return;
+    const b = html("div", "mb-tipp");
+    b.appendChild(html("span", "", "")).textContent = text;
+    const ok = html("button", "primary", "");
+    ok.textContent = tr("OK");
+    ok.addEventListener("click", () => b.remove());
+    b.appendChild(ok);
+    document.body.appendChild(b);
+    b.style.top = r.bottom + 10 + "px";
+    b.style.left = Math.max(8, r.right - b.offsetWidth) + "px";
+    setTimeout(() => b.remove(), 20000);
+  }
+
   zeichnen();
-  return { neuZeichnen: zeichnen, beschriften, oeffneBlockFenster: fenster, ausfuehren, aktuellerTab };
+  return { neuZeichnen: zeichnen, beschriften, hinweis, oeffneBlockFenster: fenster, ausfuehren, aktuellerTab };
 }

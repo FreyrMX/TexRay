@@ -4644,6 +4644,9 @@ function menueBefehl(id, knopf) {
   if (f) f(view, knopf); else toast(tr("Diese Funktion kommt in einer der nächsten Vorabversionen."));
 }
 const menue = initMenueleiste({ store, tr, istDesk: !!invoke, befehl: menueBefehl, translate: translateDom });
+// Nach dem Update auf 0.16 einmal zeigen, wo man das neue Menü einstellt (nicht bei einer neuen Installation)
+if (firstRun) store.set("menueHinweis016", true);
+else if (!store.get("menueHinweis016", false)) setTimeout(() => { store.set("menueHinweis016", true); menue.hinweis(tr("Das Menü ist neu geordnet – mit ✎ Menü anpassen stellst du es dir ein.")); }, 1500);
 
 /* ------------------------------------------------------------------ */
 /* UI-Verdrahtung                                                      */

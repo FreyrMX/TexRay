@@ -1539,3 +1539,6 @@ body:has(.mb-modal) .menu { z-index: 60; }
 .mb-auge { border: 0; background: none; color: var(--ink-3); font-size: 12px; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; min-width: 92px; text-align: right; }
 .mb-auge.an { color: var(--accent); font-weight: 600; }
 .mb-auge:hover { background: var(--accent-soft); }
+.mb-tipp { position: fixed; z-index: 70; display: flex; align-items: center; gap: 10px; max-width: 340px; background: var(--ink); color: var(--paper); padding: 10px 12px; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.2); animation: wn-in .15s ease-out; }
+.mb-tipp::before { content: ""; position: absolute; top: -6px; right: 28px; border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
+.mb-tipp button { flex: none; }
