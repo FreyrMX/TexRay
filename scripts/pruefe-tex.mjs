@@ -8,6 +8,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen } from "../src/dokeinstellungen.js";
 import { BEFEHLE, NEUE_PKG_RULES, NEUE_MAKROS, befehlText } from "../src/neue-befehle.js";
+import { LEXIKON } from "../src/lexikon.js";
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const TECTONIC = path.join(hier, "..", "src-tauri", "binaries", "tectonic-x86_64-pc-windows-msvc.exe");
@@ -78,7 +79,42 @@ function befehle() {
   return ok;
 }
 
+/* Lexikon: Bruchstücke (\\item, \\hline …) in eine passende Umgebung setzen */
+function imKontext(e) {
+  const x = e.einfuegen;
+  if (/^\\item$/.test(x)) return "\\begin{itemize}\n\\item Punkt\n\\end{itemize}";
+  if (/^\\caption\{/.test(x)) return "\\begin{figure}[h]\\centering\\rule{1cm}{1cm}\\caption{Bild}\\end{figure}";
+  if (/^\\(hline|toprule|midrule|bottomrule)$/.test(x)) return `\\begin{tabular}{ll}${x}\na & b \\\\\n${x}\n\\end{tabular}`;
+  if (/^\\multicolumn/.test(x)) return "\\begin{tabular}{ll}\\multicolumn{2}{c}{Kopf} \\\\\na & b\n\\end{tabular}";
+  if (/^(\\\\|\\newline)$/.test(x)) return "Erste Zeile" + x + " zweite Zeile";
+  if (/includegraphics/.test(x)) return x.replace("{bild}", "{example-image}");
+  if (/^\\(input|chapter)\{/.test(x)) return null; // eigene Datei bzw. nur in Berichten
+  return x.replace(/\{\}/g, "{Text}");
+}
+function lexikon() {
+  const eintraege = LEXIKON.filter((e) => e.einfuegen);
+  const pakete = [...new Set(eintraege.flatMap((e) => e.pakete || []))];
+  const pre = ["\\usepackage[backend=bibtex]{biblatex}", "\\addbibresource{quellen.bib}", "\\usepackage{booktabs}",
+    ...pakete.map((p) => { const r = NEUE_PKG_RULES.find((x) => x.pkg === p); return r && r.line ? r.line : p === "mhchem" ? "\\usepackage[version=4]{mhchem}" : p === "ulem" ? "\\usepackage[normalem]{ulem}" : `\\usepackage{${p}}`; }),
+    "\\usepackage[hidelinks]{hyperref}"];
+  const stueck = (e) => { const k = imKontext(e); return k == null ? null : `% ${e.id.replace(/\s+/g, " ")}\n${k}\n`; };
+  const lauf = (liste) => kompiliere("lexikon", dokument({ praeambel: pre, koerper: "\\section{Test}\\label{sec:a}\n" + liste.map(stueck).filter(Boolean).join("\n") }), { "quellen.bib": BIB });
+  let ok = true, n = 0;
+  const gruppen = [...new Set(eintraege.map((e) => e.gruppe))];
+  for (const g of gruppen) {
+    const liste = eintraege.filter((e) => e.gruppe === g);
+    n += liste.filter((e) => imKontext(e) != null).length;
+    const r = lauf(liste);
+    if (r.ok) { console.log(`OK   ${g} (${liste.length})`); continue; }
+    ok = false;
+    console.log(`FEHLER in ${g} – einzeln prüfen …`);
+    for (const e of liste) { if (imKontext(e) == null) continue; const r1 = lauf([e]); if (!r1.ok) console.log("  FEHLER " + e.id + "\n" + (r1.fehler || "")); }
+  }
+  console.log(n + " Einträge gesetzt; nicht einzeln prüfbar: " + eintraege.filter((e) => imKontext(e) == null).map((e) => e.id).join(", "));
+  return ok;
+}
+
 const was = process.argv[2] || "einstellungen";
-const laeufe = { einstellungen, befehle };
+const laeufe = { einstellungen, befehle, lexikon };
 if (!laeufe[was]) { console.error("Unbekannt: " + was); process.exit(2); }
 process.exit(laeufe[was]() ? 0 : 1);

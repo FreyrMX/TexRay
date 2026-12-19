@@ -77,6 +77,9 @@ export const NEUE_PKG_RULES = [
   { pkg: "pdflscape", re: /\\begin\{landscape\}/, why: "Einzelne Seite quer" },
   { pkg: "multicol", re: /\\begin\{multicols\*?\}/, why: "Spalten" },
   { pkg: "todonotes", re: /\\todo(\[[^\]]*\])?\{/, why: "Notizen im PDF" },
+  { pkg: "cancel", re: /\\cancel\{/, why: "Durchstreichen in Formeln" },
+  { pkg: "csquotes", re: /\\enquote\{/, why: "Anführungszeichen" },
+  { pkg: "eurosym", re: /\\euro(?![a-zA-Z])/, why: "Euro-Zeichen" },
 ];
 
 /** Hilfsdefinitionen (Form wie MACROS in main.js); die Zeilen sind sprachneutral, damit sie beim Öffnen sicher wegfallen */
