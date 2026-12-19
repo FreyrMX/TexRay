@@ -263,6 +263,7 @@ body.desktop .tools { flex-wrap: nowrap; overflow: hidden; }
 /* ---------- Neue Formatierungen im Editor ---------- */
 .cm-strike { text-decoration: line-through; }
 .cm-kapit { font-variant: small-caps; }
+.cm-einheit { cursor: default; }
 .cm-sans { font-family: "CMU Sans Serif", var(--sans, sans-serif); }
 .cm-fbox { outline: 1px solid currentColor; outline-offset: 1px; padding: 0 2px; }
 .cm-sup { vertical-align: super; font-size: .72em; line-height: 0; }
@@ -1598,3 +1599,11 @@ kbd.lx-befehl { border: 1px solid var(--line); border-radius: 4px; padding: 0 5p
 .lx-tipp { margin: 10px 2px; }
 /* Block mit freier Lücke davor: eigene Trennlinie links */
 #menue-leiste > .rpanel:not(.eng) > .mb[style*="margin-left"] { border-left: 1px solid var(--line); }
+/* Rechtsklick-Menü (kontextmenue.js) */
+.menu.kx-menu { z-index: 70; min-width: 230px; padding: 4px; }
+.kx-menu .mi-row { gap: 18px; font-size: 13px; padding: 5px 10px; cursor: pointer; }
+.kx-menu .mi-row:hover:not(:disabled), .kx-menu .mi-row:focus-visible { background: var(--accent-soft); color: var(--accent); outline: none; }
+.kx-menu .mi-row:disabled { color: var(--ink-3); cursor: default; }
+.kx-menu .mi-row:disabled .kx-kurz { opacity: .6; }
+.kx-kurz { color: var(--ink-3); font-size: 11.5px; white-space: nowrap; }
+.kx-trenn { height: 1px; margin: 4px 6px; background: var(--line); }

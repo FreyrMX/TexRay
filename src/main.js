@@ -16,6 +16,8 @@ import { initSocial } from "./social.js";
 import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
 import { initGroesse } from "./groesse.js";
+import { initKontextmenue } from "./kontextmenue.js";
+import { siAnzeige } from "./einheiten.js";
 import { initMenueleiste } from "./menueleiste.js";
 import { BEFEHLE, NEUE_PKG_RULES, NEUE_MAKROS, NEUE_ENV_LABEL } from "./neue-befehle.js";
 import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen, ausDokument } from "./dokeinstellungen.js";
@@ -506,6 +508,13 @@ class GlyphWidget extends WidgetType {
   constructor(t) { super(); this.t = t; }
   eq(o) { return o.t === this.t; }
   toDOM(view) { const s = document.createElement("span"); s.className = "cm-glyph"; s.textContent = this.t; dblReveal(view, s); return s; }
+  ignoreEvent() { return false; }
+}
+/* siunitx (\SI, \si, \num, \qty, \unit, \ang): lesbar wie im PDF, Doppelklick zeigt den Code */
+class SiWidget extends WidgetType {
+  constructor(t, code) { super(); this.t = t; this.code = code; }
+  eq(o) { return o.t === this.t && o.code === this.code; }
+  toDOM(view) { const s = document.createElement("span"); s.className = "cm-einheit"; s.textContent = this.t; s.title = tr("Zahl mit Einheit – Doppelklick zeigt den Code") + "\n" + this.code; dblReveal(view, s); return s; }
   ignoreEvent() { return false; }
 }
 /* \indent: sichtbarer Einzug wie im PDF */
@@ -1582,6 +1591,30 @@ function buildDecorations(state) {
       }
       put(c.from, c.to, new ChemWidget(code, snip, c.to));
     }
+  }
+
+  /* Zahlen mit Einheit (siunitx) */
+  for (const sm of text.matchAll(/\\(SI|si|num|qty|unit|ang)(\[[^\]\n]*\])?\{/g)) {
+    const from = sm.index;
+    if (inOcc(from)) continue;
+    const zwei = sm[1] === "SI" || sm[1] === "qty";
+    const o1 = from + sm[0].length - 1, c1 = matchBrace(text, o1);
+    if (c1 < 0) continue;
+    let end = c1 + 1;
+    const args = [text.slice(o1 + 1, c1)];
+    if (zwei) {
+      const rest = /^(\[[^\]\n]*\])?\{/.exec(text.slice(end));
+      if (!rest) continue;
+      const o2 = end + rest[0].length - 1, c2 = matchBrace(text, o2);
+      if (c2 < 0) continue;
+      args.push(text.slice(o2 + 1, c2)); end = c2 + 1;
+    }
+    if (text.slice(from, end).includes("\n")) continue;
+    if (near(from, end)) continue;
+    const t = siAnzeige(sm[1], args);
+    if (!t) continue;
+    occ.push([from, end]);
+    put(from, end, new SiWidget(t, text.slice(from, end)));
   }
 
   /* Zeilenweise: Überschriften, Listen, Umgebungen */
@@ -5658,6 +5691,43 @@ if (invoke) {
       view.focus();
     },
   });
+  /* Rechtsklick im Dokument: eigenes Menü (Umschalt + Rechtsklick = Windows-Menü mit Rechtschreibvorschlägen) */
+  initKontextmenue({ tr, toast, editorEintraege: (e, { lesen, schreiben }) => {
+    const pos = view.posAtCoords({ x: e.clientX, y: e.clientY });
+    const s0 = view.state.selection.main;
+    if (pos != null && (s0.empty || pos < s0.from || pos > s0.to)) view.dispatch({ selection: { anchor: pos } });
+    view.focus();
+    const sel = view.state.selection.main, hat = !sel.empty, code = app.classList.contains("mode-code"), zu = docClosed;
+    const wort = hat ? view.state.sliceDoc(sel.from, sel.to) : (() => { const w = view.state.wordAt(sel.head); return w ? view.state.sliceDoc(w.from, w.to) : ""; })();
+    const such = wort.replace(/\s+/g, " ").trim().slice(0, 40);
+    const act = (a) => () => { view.focus(); ACTIONS[a](view); };
+    const text = (t) => view.dispatch(view.state.replaceSelection(t), { userEvent: "input" });
+    return [
+      { text: tr("Ausschneiden"), kurz: "Strg+X", aus: !hat || zu, tun: async () => { if (await schreiben(view.state.sliceDoc(sel.from, sel.to))) text(""); } },
+      { text: tr("Kopieren"), kurz: "Strg+C", aus: !hat, tun: () => schreiben(view.state.sliceDoc(sel.from, sel.to)) },
+      { text: tr("Einfügen"), kurz: "Strg+V", aus: zu, tun: async () => { const t = await lesen(); if (t != null) { view.focus(); text(t); } } },
+      { text: tr("Alles auswählen"), kurz: "Strg+A", tun: () => { view.focus(); view.dispatch({ selection: { anchor: 0, head: view.state.doc.length } }); } },
+      "-",
+      ...(hat && !code && !zu ? [
+        { text: tr("Fett"), kurz: "Strg+B", tun: act("bold") },
+        { text: tr("Kursiv"), kurz: "Strg+I", tun: act("italic") },
+        { text: tr("Unterstrichen"), kurz: "Strg+U", tun: act("underline") },
+        { text: tr("Als Formel"), kurz: "Strg+M", tun: act("math") },
+        { text: tr("Link"), kurz: "Strg+K", tun: act("link") },
+        "-",
+      ] : []),
+      ...(!code && !zu ? [
+        { text: tr("Formel einfügen"), tun: act("math") },
+        { text: tr("Fussnote"), tun: act("footnote") },
+        { text: tr("Verweis …"), tun: () => menue.ausfuehren("e-verweis") },
+        { text: tr("Bild …"), tun: act("image") },
+        { text: tr("Tabelle"), tun: act("table") },
+        "-",
+      ] : []),
+      ...(such ? [{ text: tr("Im Lexikon suchen: «{0}»", such.length > 22 ? such.slice(0, 21) + "…" : such), tun: () => rail.lexikonSuche(such) }] : []),
+      ...(!code && store.get("spell", true) ? [{ text: tr("Rechtschreibvorschläge: Umschalt + Rechtsklick"), aus: true, tun: () => {} }] : []),
+    ];
+  } });
   backstage.onUpdateHook = (u) => rail.onUpdate(u);
   /* App-Steuerung vom Server, Fehlerbericht, Admin-Modus */
   const appVersion = () => (document.getElementById("about-version").textContent.match(/\d+\.\d+\.\d+(-pre\.\d+)?/) || [""])[0];

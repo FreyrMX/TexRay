@@ -423,5 +423,14 @@ export function initRail(ctx) {
     if (!on && current === "admin") close();
   }
 
-  return { close, onUpdate, toggle, setAdmin, get current() { return current; } };
+  /* Rechtsklick «Im Lexikon suchen»: Lexikon öffnen und den Begriff suchen */
+  function lexikonSuche(text) {
+    if (current !== "cheat") toggle("cheat");
+    const q = drawer.querySelector(".lx-suche");
+    if (!q) return;
+    q.value = text;
+    q.dispatchEvent(new Event("input", { bubbles: true }));
+    q.focus();
+  }
+  return { close, onUpdate, toggle, setAdmin, lexikonSuche, get current() { return current; } };
 }
