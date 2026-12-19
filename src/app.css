@@ -1610,3 +1610,9 @@ kbd.lx-befehl { border: 1px solid var(--line); border-radius: 4px; padding: 0 5p
 /* Eigene Rechtschreibprüfung */
 .cm-tippfehler { text-decoration: underline wavy #d33; text-decoration-thickness: 1px; text-decoration-skip-ink: none; text-underline-offset: 3px; }
 .kx-menu .kx-vorschlag .kx-text { font-weight: 600; }
+/* Admin-Ansicht: Bild gross, Text mit Format */
+.modal.adm-lightbox { z-index: 80; display: grid; place-items: center; background: rgba(0,0,0,.6); cursor: zoom-out; }
+.adm-lightbox img { max-width: 92vw; max-height: 92vh; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+.adm-text code { font-family: var(--mono); font-size: .9em; background: var(--soft2); padding: 0 4px; border-radius: 3px; }
+.adm-text a { color: var(--accent); }
+.adm-thumb { cursor: pointer; }

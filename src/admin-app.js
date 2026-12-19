@@ -7,7 +7,46 @@ const STATUS = [["offen", "Offen"], ["rueckfrage", "Rückfrage"], ["in_arbeit", 
 export function initAdminApp(ctx) {
   const { tr, el, store, toast } = ctx;
   let tab = "latex";
+  let neuZeigen = null; // zeichnet den offenen Bereich neu (Dokument geöffnet/geschlossen, neues PDF)
   const bildUrls = new Map(); // Wunsch-Bild → Object-URL (einmal laden)
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // Markdown light wie auf der Admin-Seite: `code`, **fett**, Links (öffnen im Browser)
+  function textMitFormat(t) {
+    const d = el("div", "adm-text");
+    d.innerHTML = esc(t).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+      .replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" data-link>$1</a>');
+    d.querySelectorAll("a[data-link]").forEach((a) => a.addEventListener("click", (e) => { e.preventDefault(); ctx.openUrl(a.getAttribute("href")); }));
+    return d;
+  }
+  // Bild gross ansehen (window.open geht in der App nicht)
+  function grossesBild(src) {
+    const w = el("div", "modal adm-lightbox");
+    const i = el("img"); i.src = src;
+    w.appendChild(i);
+    w.addEventListener("click", () => w.remove());
+    const esc2 = (e) => { if (e.key === "Escape") { w.remove(); removeEventListener("keydown", esc2, true); } };
+    addEventListener("keydown", esc2, true);
+    document.body.appendChild(w);
+  }
+  // Screenshots mit Strg+V an ein Textfeld hängen (höchstens 4, je 6 MB)
+  function bilderEinfuegen(ta, bilder, vorschau) {
+    ta.addEventListener("paste", (e) => {
+      for (const it of e.clipboardData.items) {
+        if (!it.type.startsWith("image/") || bilder.length >= 4) continue;
+        const f = it.getAsFile();
+        if (!f || f.size > 6 * 1024 * 1024) { toast(tr("Das Bild ist zu gross (höchstens 6 MB)"), "err"); continue; }
+        const rd = new FileReader();
+        rd.onload = () => {
+          bilder.push(rd.result);
+          const i = el("img", "adm-thumb"); i.src = rd.result; i.title = tr("Klick entfernt das Bild");
+          i.onclick = () => { bilder.splice(bilder.indexOf(rd.result), 1); i.remove(); };
+          vorschau.appendChild(i);
+        };
+        rd.readAsDataURL(f);
+        e.preventDefault();
+      }
+    });
+  }
 
   async function api(method, path, body, raw) {
     const id = store.get("installId", null);
@@ -34,6 +73,7 @@ export function initAdminApp(ctx) {
     }
     body.append(tabs, inhalt);
     const zeige = () => { inhalt.replaceChildren(); ({ latex, zeiten, wuensche, info })[tab](inhalt); };
+    neuZeigen = (welche) => { if (!inhalt.isConnected) { neuZeigen = null; return; } if (!welche || welche.includes(tab)) zeige(); };
     zeige();
   }
 
@@ -48,6 +88,13 @@ export function initAdminApp(ctx) {
     box.append(leiste, pre);
     let tex = "";
     const laden = async () => {
+      if (!ctx.docOffen()) { // Hauptmenü ohne offenes Dokument: nichts anzeigen
+        tex = "";
+        pre.replaceChildren(el("div", "rd-empty", tr("Kein Dokument geöffnet.")));
+        info.textContent = ""; kopie.disabled = true;
+        return;
+      }
+      kopie.disabled = false;
       try { tex = await ctx.getTex(); } catch (e) { tex = String(e); }
       pre.replaceChildren();
       tex.split("\n").forEach((z, i) => { const l = el("div", "adm-ln"); l.append(el("span", "adm-nr", String(i + 1)), document.createTextNode(z || " ")); pre.appendChild(l); });
@@ -60,6 +107,9 @@ export function initAdminApp(ctx) {
 
   /* ---------- Kompilierzeiten ---------- */
   function zeiten(box) {
+    const neu = el("button", "rd-btn", tr("Neu laden"));
+    neu.onclick = () => { box.replaceChildren(); zeiten(box); };
+    box.appendChild(el("div", "adm-row")).appendChild(neu);
     const liste = ctx.compileTimes();
     if (!liste.length) { box.appendChild(el("div", "rd-empty", tr("In dieser Sitzung wurde noch nichts kompiliert."))); return; }
     const schnitt = (f) => { const x = liste.filter(f); return x.length ? Math.round(x.reduce((s, r) => s + r.ms, 0) / x.length) : null; };
@@ -132,11 +182,11 @@ export function initAdminApp(ctx) {
     for (const e of w.verlauf || []) {
       const k = el("div", "adm-msg" + (e.system ? " sys" : "") + (e.von === ich ? " ich" : ""));
       k.appendChild(el("div", "rd-note", `${e.von} · ${zeit(e.t)}`));
-      if (e.text) k.appendChild(el("div", "adm-text", e.text));
+      if (e.text) k.appendChild(textMitFormat(e.text));
       for (const b of e.bilder || []) {
         const img = el("img", "adm-img");
         bild(b).then((u) => { img.src = u; }).catch(() => { img.alt = b; });
-        img.onclick = () => window.open(img.src);
+        img.onclick = () => img.src && grossesBild(img.src);
         k.appendChild(img);
       }
       box.appendChild(k);
@@ -148,17 +198,23 @@ export function initAdminApp(ctx) {
     for (const [k] of STATUS) { const o = el("option", "", statusName(k)); o.value = k; o.selected = k === w.status; st.appendChild(o); }
     const ver = el("input", "adm-in"); ver.placeholder = tr("Version"); ver.value = w.version || ""; ver.style.width = "90px";
     zeile.append(st, ver);
-    const ta = el("textarea", "rd-input rd-ta"); ta.placeholder = tr("Antwort schreiben …");
+    const ta = el("textarea", "rd-input rd-ta"); ta.placeholder = tr("Antwort schreiben … (Bilder mit Strg+V einfügen)");
+    const bilder = [], vorschau = el("div", "adm-row");
+    bilderEinfuegen(ta, bilder, vorschau);
     const senden = el("button", "rd-btn rd-primary", tr("Senden"));
+    // Erledigt ohne Version: die Version dieser App vorschlagen
+    st.addEventListener("change", async () => { if (st.value === "erledigt" && !ver.value.trim()) { try { ver.value = String((await ctx.version()) || "").replace(/^(\d+\.\d+\.\d+)-pre\.(\d+)$/, "pre-$1-v$2"); } catch {} } });
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.ctrlKey) { e.preventDefault(); senden.click(); } });
     senden.onclick = async () => {
+      if (!ta.value.trim() && !bilder.length && st.value === w.status && ver.value.trim() === (w.version || "")) { toast(tr("Nichts geändert – schreib eine Antwort oder ändere den Status")); ta.focus(); return; }
       senden.disabled = true;
       try {
-        await api("POST", `/wuensche/${w.id}`, { status: st.value, version: ver.value.trim(), text: ta.value.trim() });
+        await api("POST", `/wuensche/${w.id}`, { status: st.value, version: ver.value.trim(), text: ta.value.trim(), bilder });
         toast(tr("Gespeichert"), "ok");
         wuensche(box, w.id);
       } catch (e) { toast(e.message, "err"); senden.disabled = false; }
     };
-    box.append(zeile, ta, senden);
+    box.append(zeile, ta, vorschau, senden);
   }
 
   function eingabe(box) {
@@ -169,16 +225,7 @@ export function initAdminApp(ctx) {
     const ta = el("textarea", "rd-input rd-ta"); ta.placeholder = tr("Beschreibung (Bilder mit Strg+V einfügen)");
     const bilder = [];
     const vorschau = el("div", "adm-row");
-    ta.addEventListener("paste", (e) => {
-      for (const it of e.clipboardData.items) {
-        if (!it.type.startsWith("image/") || bilder.length >= 4) continue;
-        const f = it.getAsFile();
-        const rd = new FileReader();
-        rd.onload = () => { bilder.push(rd.result); const i = el("img", "adm-thumb"); i.src = rd.result; vorschau.appendChild(i); };
-        rd.readAsDataURL(f);
-        e.preventDefault();
-      }
-    });
+    bilderEinfuegen(ta, bilder, vorschau);
     const senden = el("button", "rd-btn rd-primary", tr("Wunsch eintragen"));
     senden.onclick = async () => {
       if (!titel.value.trim()) { titel.focus(); return; }
@@ -214,5 +261,8 @@ export function initAdminApp(ctx) {
     box.appendChild(el("div", "rd-note", tr("Ankündigungen, Mindestversion, Schalter und Tester stellst du auf der Admin-Seite ein.")));
   }
 
-  return { pane };
+  /* Dokument geöffnet oder geschlossen, PDF fertig: offenen Bereich auffrischen */
+  function dokument() { if (neuZeigen) neuZeigen(["latex"]); }
+  function kompiliert() { if (neuZeigen) neuZeigen(["zeiten"]); }
+  return { pane, dokument, kompiliert };
 }

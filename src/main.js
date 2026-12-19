@@ -209,7 +209,7 @@ function merkeJsFehler(msg, stack) {
 }
 addEventListener("error", (e) => merkeJsFehler(e.message, e.error && e.error.stack));
 addEventListener("unhandledrejection", (e) => merkeJsFehler((e.reason && e.reason.message) || e.reason, e.reason && e.reason.stack));
-function merkeLauf(r) { compileTimes.push(r); if (compileTimes.length > 30) compileTimes.shift(); }
+function merkeLauf(r) { compileTimes.push(r); if (compileTimes.length > 30) compileTimes.shift(); if (adminApp) adminApp.kompiliert(); }
 /* Labels und Literatur aus den anderen Dateien des Projekts (references.tex, literatur.bib …) */
 let projectKeys = [];
 /* Biber (für biblatex): vorhanden? Sonst Ausweichen auf BibTeX */
@@ -5538,7 +5538,7 @@ function verlaufLeeren() {
 let docHookBefore = null, docHookAfter = null, imageHook = null; // für geteilte Dokumente (social.js)
 function loadDoc(path, content) {
   if (zeichnen) zeichnen.aus();
-  if (path) { docClosed = false; if (backstage) { backstage.remember(path); backstage.docLoaded(); } }
+  if (path) { docClosed = false; if (backstage) { backstage.remember(path); backstage.docLoaded(); } if (adminApp) setTimeout(() => adminApp.dokument(), 0); }
   if (docHookBefore) docHookBefore(); // gemeinsames Bearbeiten zuerst beenden, sonst würde das Laden als Änderung verschickt
   const isMain = !!(path && projects && projects.project && samePathJs(projects.project.main, path));
   desk.raw = !!path && !isFullDoc(content) && !(isMain && content.trim() === "");
@@ -5821,6 +5821,13 @@ if (invoke) {
     lastCompile: () => lastCompile,
     info: () => steuerung && steuerung.info,
     installNr: () => store.get("installNr", null),
+    docOffen: () => !docClosed,
+    version: () => invoke("app_version"),
+    // Links in Wünschen: texray.org im Browser öffnen, andere Adressen kopieren (die App öffnet nur texray.org)
+    openUrl: (u) => {
+      if (/^https:\/\/texray\.org\//.test(u)) invoke("open_web", { path: u.replace(/^https:\/\/texray\.org\//, "").replace(/[?].*$/, "") }).catch((e) => toast(String(e), "err"));
+      else navigator.clipboard.writeText(u).then(() => toast(tr("Link kopiert – im Browser einfügen"), "ok")).catch(() => toast(u));
+    },
     openAdminPage: () => invoke("open_web", { path: "admin" }).catch((e) => toast(String(e), "err")),
   });
   steuerung = initSteuerung({
@@ -5867,6 +5874,7 @@ async function closeDocument() {
   await flushSave();
   loadDoc(null, BABEL[docLangFor(getLang())] + "\n\\begin{document}\n\n\\end{document}");
   docClosed = true;
+  if (adminApp) adminApp.dokument();
   desk.path = null; desk.dirty = false; store.set("path", null);
   try { await projects.setProjectFor(null); } catch {}
   updateTitle();
