@@ -16,6 +16,7 @@ import { initSocial } from "./social.js";
 import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
 import { initGroesse } from "./groesse.js";
+import { initMenueleiste } from "./menueleiste.js";
 import { initSteuerung } from "./steuerung.js";
 import { initBericht } from "./bericht.js";
 import { initAdminApp } from "./admin-app.js";
@@ -4634,6 +4635,16 @@ function parseTex(src) {
   return { body, meta: m };
 }
 
+/* Menüleiste aus der Liste in menue.js (ab 0.16): hängt die bestehenden Knöpfe in Blöcke um,
+   bevor sie unten ihre Klick-Behandlung bekommen */
+const BEFEHL_AKTIONEN = {};
+function menueBefehl(id, knopf) {
+  closeMenus();
+  const f = BEFEHL_AKTIONEN[id];
+  if (f) f(view, knopf); else toast(tr("Diese Funktion kommt in einer der nächsten Vorabversionen."));
+}
+const menue = initMenueleiste({ store, tr, istDesk: !!invoke, befehl: menueBefehl, translate: translateDom });
+
 /* ------------------------------------------------------------------ */
 /* UI-Verdrahtung                                                      */
 /* ------------------------------------------------------------------ */
@@ -4763,7 +4774,7 @@ document.querySelectorAll(".rtab[data-tab]").forEach((b) => {
   b.addEventListener("mousedown", (e) => e.preventDefault());
   b.addEventListener("click", () => showTab(b.dataset.tab));
 });
-showTab(store.get("tab", "start"));
+{ const t = ({ page: "layout" })[store.get("tab", "start")] || store.get("tab", "start"); showTab(document.querySelector(`.rtab[data-tab="${t}"]`) ? t : "start"); }
 
 /* Seiteneinstellungen */
 const FONT_CSS = {
@@ -5531,7 +5542,7 @@ if (invoke) {
     share: () => document.querySelector(".share-btn")?.click(),
     people: () => social.openPanel(),
     design: () => design.open(),
-    packages: () => { showTab("doc"); setTimeout(() => document.querySelector('[data-menu="m-pkgs"]')?.click(), 0); },
+    packages: () => { showTab("doc"); setTimeout(() => menue.ausfuehren("e-pakete"), 0); },
   });
   /* Symbolleiste rechts */
   // Seitenleiste, Hauptmenü, Protokoll und Dialoge in der Grösse ziehen (gemerkt)
@@ -5986,6 +5997,7 @@ function applyUiLang(l, opts = {}) {
     desk.dirty = false;
   }
   translateDom();
+  menue.beschriften();
   document.querySelectorAll(".lang-select").forEach((sel) => { sel.value = getLang(); });
   if (!invoke) document.getElementById("about-version").textContent = tr("Online-Prototyp");
   if (!desk.pdfPath) status(tr("Noch kein PDF. Drücke „PDF erstellen“ oder Strg+S."));

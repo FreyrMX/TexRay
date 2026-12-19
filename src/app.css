@@ -1479,3 +1479,63 @@ body.desktop .app.with-pdf .pdfpane { min-height: 0; overflow: hidden; }
 .tr-griff-drawer { position: fixed; top: 0; bottom: 0; right: calc(var(--rail-w) + var(--drawer-w, 380px) - 4px); z-index: 76; display: none; }
 body.drawer-open .tr-griff-drawer { display: block; }
 .tr-dlg { resize: both; overflow: auto; max-width: 96vw; max-height: 92vh; min-width: 240px; min-height: 120px; }
+
+/* ---------- Menüleiste in Blöcken (ab 0.16, menueleiste.js) ---------- */
+#menue-leiste { display: flex; align-items: stretch; flex-wrap: nowrap; gap: 0; padding: 4px 8px 0; min-height: 0; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+#menue-leiste > .rpanel { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
+#menue-leiste > .rpanel[hidden] { display: none !important; }
+.mb { position: relative; display: flex; flex-direction: column; flex: none; padding: 0 8px; border-right: 1px solid var(--line); }
+.mb:last-child { border-right: 0; }
+.mb-inhalt { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, 30px); align-content: center; justify-items: start; align-items: center; gap: 2px 3px; min-height: 64px; }
+.mb-zelle { position: relative; display: inline-flex; align-items: center; }
+.mb-zelle.mb-feld { grid-row: span 2; }
+.mb-zelle.mb-feld > .rf:not(.rf-check) { display: grid; grid-auto-flow: column; grid-template-rows: auto auto; justify-content: start; align-items: center; gap: 3px 4px; margin: 0 4px 0 0; }
+.mb-zelle.mb-feld > .rf:not(.rf-check) > span:first-child { grid-row: 1; grid-column: 1 / span 3; }
+.mb-zelle.mb-feld > .rf:not(.rf-check) > :not(span:first-child) { grid-row: 2; }
+.mb-zelle.mb-feld > .rf.rf-check { flex-direction: row; align-items: center; }
+.mb-fuss { position: relative; display: flex; justify-content: center; align-items: center; padding: 1px 16px 3px; font-size: 11px; color: var(--ink-3); white-space: nowrap; }
+.tools .mb-pfeil, .mb-pfeil { position: absolute; right: -4px; bottom: 1px; width: 17px; height: 17px; min-width: 0; padding: 0; display: grid; place-items: center; border-radius: 4px; color: var(--ink-3); background: none; border: 0; cursor: pointer; }
+.tools .mb-pfeil:hover { background: var(--accent-soft); color: var(--accent); }
+.mb-sym { font-size: 13px; }
+.mb.mb-leer .mb-inhalt::before { content: "–"; color: var(--ink-4, var(--ink-3)); padding: 0 10px; grid-row: span 2; }
+.tools .mb-zu { display: none; }
+.mb.zu { padding: 0 4px; justify-content: center; }
+.mb.zu > .mb-inhalt, .mb.zu > .mb-fuss { display: none; }
+.mb.zu > .mb-zu { display: inline-flex; align-items: center; gap: 3px; align-self: center; }
+.mb.zu.auf > .mb-inhalt { display: grid; position: fixed; z-index: 41; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,.14); padding: 6px 8px; }
+.mb-rechts { display: flex; align-items: center; gap: 6px; padding: 0 4px 4px 10px; flex: none; }
+.tools .mb-anpassen { display: inline-flex; align-items: center; gap: 5px; border: 1px dashed var(--line); border-radius: 8px; padding: 5px 9px; font-size: 12.5px; color: var(--ink-2); }
+.tools .mb-anpassen.an { background: var(--accent); color: var(--on-accent, #fff); border: 1px solid var(--accent); }
+.tools .mb-anpassen[hidden] { display: none; }
+/* Anpassen-Modus */
+.mb-x { display: none; }
+#menue-leiste.anpassen .mb { background: var(--bg); border: 1px dashed var(--line); border-radius: 8px; margin: 0 3px 4px; cursor: grab; }
+#menue-leiste.anpassen .mb.zieht { opacity: .5; }
+#menue-leiste.anpassen .mb.ziel { outline: 2px solid var(--accent); }
+#menue-leiste.anpassen .mb-zelle > :not(.mb-x) { pointer-events: none; }
+#menue-leiste.anpassen .tools .mb-x, #menue-leiste.anpassen .mb-x { display: grid; place-items: center; position: absolute; top: -5px; right: -5px; width: 16px; height: 16px; min-width: 0; padding: 0; border-radius: 50%; background: #b44; color: #fff; font-size: 11px; line-height: 1; z-index: 2; cursor: pointer; }
+#menue-leiste.anpassen .mb-zelle { animation: mb-wackeln .22s ease-in-out infinite alternate; }
+@keyframes mb-wackeln { from { transform: rotate(-1deg); } to { transform: rotate(1deg); } }
+@media (prefers-reduced-motion: reduce) { #menue-leiste.anpassen .mb-zelle { animation: none; } }
+.mb-ablage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 7px 14px; background: var(--bg); border-top: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2); }
+.mb-ablage[hidden] { display: none; }
+.mb-zurueckholen { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 3px 9px; font-size: 12.5px; color: var(--ink); cursor: pointer; }
+.mb-zurueckholen:hover { border-color: var(--accent); color: var(--accent); }
+.mb-hinweis { color: var(--ink-3); font-size: 12px; }
+/* ↘-Fenster */
+.modal.mb-modal { z-index: 50; }
+body:has(.mb-modal) .menu { z-index: 60; }
+.ask-dialog.mb-fenster { width: min(560px, 94vw); max-height: 86vh; display: flex; flex-direction: column; }
+.mb-liste { overflow-y: auto; border: 1px solid var(--line); border-radius: 10px; margin-bottom: 12px; }
+.mb-zeile { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+.mb-zeile:last-child { border-bottom: 0; }
+.mb-zeile.markiert { background: var(--accent-soft); }
+.mb-zname { flex: 1; min-width: 0; }
+.mb-zname b { font-weight: 600; font-size: 13.5px; }
+.mb-zname small { display: block; color: var(--ink-3); font-size: 12px; }
+.mb-ztun { display: flex; align-items: center; }
+.mb-ztun button { border: 1px solid var(--line); background: var(--paper); border-radius: 6px; padding: 4px 9px; font-size: 12.5px; color: var(--ink-2); cursor: pointer; }
+.mb-ztun .rf { margin: 0; }
+.mb-auge { border: 0; background: none; color: var(--ink-3); font-size: 12px; padding: 4px 8px; border-radius: 6px; cursor: pointer; white-space: nowrap; min-width: 92px; text-align: right; }
+.mb-auge.an { color: var(--accent); font-weight: 600; }
+.mb-auge:hover { background: var(--accent-soft); }

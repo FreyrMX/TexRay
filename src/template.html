@@ -227,12 +227,8 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
       <button id="btn-open" class="tbtn ico" title="Öffnen (Strg+O)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2.8 6V15.5h13.5l1.5-6.5H5.5L4 15.5"/><path d="M2.8 6V4.5h5l1.5 1.5h6v3"/></svg></button>
       <button id="btn-save" class="tbtn ico" title="Speichern (Strg+S)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3h9.5L16.5 6v11H4z"/><path d="M7 3v4h6V3M7 17v-5h7v5"/></svg></button>
     </div>
-      <nav class="rtabs" role="tablist">
+      <nav class="rtabs" id="menue-tabs" role="tablist">
         <button class="rtab rtab-file" id="btn-file" title="Datei: Neu, Öffnen, Exportieren, Einstellungen">Datei</button>
-        <button class="rtab on" data-tab="start">Start</button>
-        <button class="rtab" data-tab="insert">Einfügen</button>
-        <button class="rtab" data-tab="page">Seite</button>
-        <button class="rtab" data-tab="doc">Dokument</button>
       </nav>
       <div class="spacer"></div>
     <div class="right">
@@ -246,8 +242,9 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
       <button id="btn-pdf" class="primary desk-only" title="PDF erstellen (Strg+Enter)">PDF erstellen</button>
     </div>
     </div>
-    <div class="ribbon">
-      <div class="rpanel tools" data-panel="start">
+    <div class="ribbon tools" id="menue-leiste"></div>
+    <div id="menue-teile" hidden>
+      <div class="pool" data-pool="start">
       <div class="group">
         <button class="dd" data-menu="m-para" title="Absatzformat">Absatz <span class="caret">▾</span></button>
       </div>
@@ -273,7 +270,7 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
         <button data-act="joinlines" class="ico" title="Zeilenumbrüche entfernen: markierte Zeilen (oder den Absatz beim Cursor) zu einem Absatz verbinden – z.B. nach dem Einfügen aus einem PDF"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h10M3 9h6M3 15h14"/><path d="M13 5c3 0 4 2 4 4s-1.5 3-4 3H9"/><path d="M11 10l-2 2 2 2"/></svg></button>
       </div>
       </div>
-      <div class="rpanel tools" data-panel="insert" hidden>
+      <div class="pool" data-pool="insert" hidden>
         <div class="group">
           <button data-act="math" class="lbl" title="Formel im Text (Strg+M)"><span class="mi">x²</span> Formel</button>
           <button data-act="mathblock" class="lbl" title="Formelblock (Strg+Shift+M)"><span class="mi">∫</span> Formelblock</button>
@@ -296,7 +293,7 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
           <button data-act="newpage" class="lbl" title="Seitenumbruch: der Text danach beginnt auf einer neuen Seite (Strg+Enter)"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2.5h10v5H5zM5 17.5h10v-5H5z"/><path d="M3 10h2.5M8.5 10h3M14.5 10H17" /></svg> Seitenumbruch</button>
         </div>
       </div>
-      <div class="rpanel" data-panel="page" hidden>
+      <div class="pool" data-pool="page" hidden>
         <label class="rf" title="LaTeX-Standard: 10 pt"><span>Schriftgrösse</span><input id="pg-size" type="number" min="6" max="40" step="0.5" list="pg-size-list" style="width:66px" title="Grundschrift des ganzen Dokuments in pt – Wert wählen oder eintippen (6 bis 40)"><datalist id="pg-size-list"><option value="8"></option><option value="9"></option><option value="10"></option><option value="11"></option><option value="12"></option><option value="13"></option><option value="14"></option><option value="16"></option><option value="18"></option><option value="20"></option></datalist><span>pt</span></label>
         <label class="rf"><span>Schriftart</span><select id="pg-font"><option value="">Computer Modern (LaTeX)</option><option value="lmodern">Latin Modern</option><option value="times">Times</option><option value="palatino">Palatino</option><option value="charter">Charter</option><option value="bookman">Bookman</option><option value="newcent">New Century Schoolbook</option><option value="utopia">Utopia</option><option value="libertine">Linux Libertine</option><option value="garamond">EB Garamond</option><option value="sans">Helvetica (ohne Serifen)</option><option value="avant">Avant Garde (ohne Serifen)</option><option value="cmsans">Computer Modern Sans</option><optgroup label="Microsoft (Windows)"><option value="mstimes">Times New Roman</option><option value="msarial">Arial</option><option value="mscalibri">Calibri</option><option value="mscambria">Cambria</option><option value="msgeorgia">Georgia</option><option value="msverdana">Verdana</option></optgroup></select></label>
         <label class="rf"><span>Zeilenabstand</span><select id="pg-spacing"><option value="">Einfach</option><option value="1.15">1,15</option><option value="1.5">1,5</option><option value="2">Doppelt</option></select></label>
@@ -310,7 +307,7 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
         <button class="rbtn dd" data-menu="m-margins" title="Jeden Rand einzeln einstellen"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="14" height="14" rx="1"/><rect x="6" y="6" width="8" height="8" stroke-dasharray="2 1.6"/></svg> Ränder anpassen <span class="caret">▾</span></button>
         <button class="rbtn" id="btn-kf" title="Kopf- und Fusszeile, Seitenzahlen, Logo"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="12" height="15" rx="1.2"/><path d="M6.5 5h7M6.5 15h3M12.5 15h1"/><path d="M6.5 8.5h7M6.5 11h7" opacity=".45"/></svg> Kopf- &amp; Fusszeile</button>
       </div>
-      <div class="rpanel" data-panel="doc" hidden>
+      <div class="pool" data-pool="doc" hidden>
         <label class="rf rf-wide"><span>Titel</span><input id="meta-title"></label>
         <label class="rf"><span>Autor</span><input id="meta-author" placeholder="Dein Name"></label>
         <label class="rf rf-narrow"><span>Datum</span><input id="meta-date"></label>
