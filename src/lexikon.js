@@ -575,7 +575,7 @@ export function suche(eintraege, q) {
     let s = 0;
     for (const w of ws) { const p = punkte(x, w); if (!p) return; s += p; }
     if (x.nameGanz === nq || x.nameGanzEn === nq) s += 25;
-    else if (x.tags.includes(nq)) s += 20;
+    else if (ws.length > 1 && x.tags.includes(nq)) s += 20; // ganze Wendung wie «zwei spalten»
     else if (x.nameGanz.startsWith(nq) || x.nameGanzEn.startsWith(nq)) s += 8;
     res.push([s, i, e]);
   });

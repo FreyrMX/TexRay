@@ -874,6 +874,16 @@ const EN = {
   "Querseite": "Landscape page",
   "Lange Tabelle": "Long table",
   "Teilbild": "Sub-figure",
+  "Lexikon": "Lexicon",
+  "Was die Einträge zeigen": "What the entries show",
+  "Befehl": "Command",
+  "Ort im Menü": "Place in the menu",
+  "Diese Funktion gibt es hier nicht.": "This function is not available here.",
+  "Zuletzt benutzt": "Recently used",
+  "Häufig gebraucht": "Frequently used",
+  "Tippe oben, was du machen möchtest – zum Beispiel «Bruch», «Pfeil» oder «zwei Spalten».": "Type above what you want to do – for example “fraction”, “arrow” or “two columns”.",
+  "Nichts gefunden. Versuch es mit einem anderen Wort.": "Nothing found. Try another word.",
+  "Alle {0} Treffer zeigen": "Show all {0} results",
 };
 
 /* Verfügbare Sprachen (Name in der eigenen Sprache) */
@@ -904,6 +914,8 @@ function look(s) {
   if (d && d[s] !== undefined) return d[s];
   return EN[s] !== undefined ? EN[s] : s;
 }
+/* Englischer Text unabhängig von der eingestellten Sprache (z.B. für Stichwörter im Lexikon) */
+export function trEn(s) { return EN[s] !== undefined ? EN[s] : s; }
 export function tr(s, ...args) {
   return look(s).replace(/\{(\d)\}/g, (m, i) => (args[i] !== undefined ? args[i] : m));
 }

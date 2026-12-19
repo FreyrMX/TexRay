@@ -2,6 +2,8 @@
    daneben ein Feld; ein zweiter Klick schliesst es wieder. */
 import { BUILTIN_PALETTES, resolveColors } from "./themes.js";
 import { griff } from "./groesse.js";
+import { LEXIKON, LEXIKON_GRUPPEN, ausMenue, suche } from "./lexikon.js";
+import { MENUE } from "./menue.js";
 
 export function initRail(ctx) {
   const { invoke, tr, el, store, toast, social, backstage, design, getLang } = ctx;
@@ -14,7 +16,7 @@ export function initRail(ctx) {
     { id: "activity", label: "Aktivität", icon: S('<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>') },
     { id: "news", label: "Neuigkeiten", icon: S('<path d="M12 3l2.4 5 5.6.8-4 3.9.9 5.5L12 15.6 7.1 18.2l.9-5.5-4-3.9 5.6-.8z"/>') },
     { sep: true },
-    { id: "cheat", label: "Spickzettel", icon: S('<path d="M5.5 19.5V5a2 2 0 0 1 2-2H19v15H7.5a2 2 0 0 0 0 4H19"/><path d="M15.5 7h-5l2.6 3.2-2.6 3.3h5"/>') },
+    { id: "cheat", label: "Lexikon", icon: S('<path d="M5.5 19.5V5a2 2 0 0 1 2-2H19v15H7.5a2 2 0 0 0 0 4H19"/><path d="M15.5 7h-5l2.6 3.2-2.6 3.3h5"/>') },
     { id: "search", label: "In allen Projekten suchen", icon: S('<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5"/>') },
     { id: "notes", label: "Notizen & Aufgaben", icon: S('<rect x="5" y="4" width="14" height="16" rx="2"/><path d="M8.5 9l1.5 1.5 3-3M8.5 15h7"/>') },
     { sep: true, grow: true },
@@ -98,7 +100,7 @@ export function initRail(ctx) {
     head.appendChild(x);
     const body = el("div", "rd-body");
     drawer.append(head, body);
-    ({ activity, news, cheat, search, notes, design: designPane, feedback, admin: (b) => ctx.adminPane(b) })[id](body);
+    ({ activity, news, cheat: lexikon, search, notes, design: designPane, feedback, admin: (b) => ctx.adminPane(b) })[id](body);
   }
   // Chat-Panel von woanders geschlossen (× oder Esc): Knopf zurücksetzen
   social.onPanel((open) => {
@@ -174,50 +176,116 @@ export function initRail(ctx) {
     backstage.renderNews(host);
   }
 
-  /* ---------- Spickzettel ---------- */
+  /* ---------- Lexikon (ab 0.16, früher Spickzettel) ---------- */
   const isMac = /Mac/.test(navigator.platform);
   const K = (s) => (isMac ? s.replace(/Strg/g, "⌘") : s);
-  function cheat(body) {
-    const tabs = el("div", "rd-tabs");
-    const box = el("div", "rd-cheat");
-    const groups = {
-      keys: [tr("Tastenkürzel"), [
-        [K("Strg+B"), tr("Fett")], [K("Strg+I"), tr("Kursiv")], [K("Strg+U"), tr("Unterstrichen")],
-        [K("Strg+M"), tr("Formel im Text")], [K("Strg+Shift+M"), tr("Abgesetzte Formel")], [K("Strg+K"), tr("Link")],
-        [K("Strg+S"), tr("Speichern")], [K("Strg+Z / Strg+Y"), tr("Rückgängig / Wiederholen")],
-        [K("Strg + Mausrad"), tr("Zoomen")], [K("Strg+0"), tr("Zoom zurücksetzen")], ["Tab / Shift+Tab", tr("Liste einrücken / ausrücken")],
-        ["Esc", tr("Hauptmenü oder Fenster schliessen")],
-      ]],
-      math: [tr("Formeln"), [["\\frac{a}{b}", tr("Bruch")], ["\\sqrt{x}", tr("Wurzel")], ["x^{2}", tr("Hochgestellt")], ["x_{i}", tr("Tiefgestellt")], ["\\sum_{i=1}^{n}", tr("Summe")], ["\\int_{a}^{b}", tr("Integral")], ["\\lim_{x\\to\\infty}", tr("Grenzwert")], ["\\vec{v}", tr("Vektor")], ["\\cdot", tr("Mal-Punkt")], ["\\approx", tr("Ungefähr")], ["\\neq", tr("Ungleich")], ["\\leq \\; \\geq", tr("Kleiner/grösser gleich")], ["\\infty", tr("Unendlich")], ["\\pm", tr("Plus-minus")]]],
-      greek: [tr("Griechisch"), [["\\alpha", "α"], ["\\beta", "β"], ["\\gamma", "γ"], ["\\delta", "δ"], ["\\Delta", "Δ"], ["\\epsilon", "ε"], ["\\lambda", "λ"], ["\\mu", "μ"], ["\\pi", "π"], ["\\rho", "ρ"], ["\\sigma", "σ"], ["\\tau", "τ"], ["\\varphi", "φ"], ["\\omega", "ω"], ["\\Omega", "Ω"]]],
-      sym: [tr("Pfeile & Logik"), [["\\rightarrow", "→"], ["\\Rightarrow", "⇒"], ["\\Leftrightarrow", "⇔"], ["\\leftarrow", "←"], ["\\uparrow", "↑"], ["\\in", "∈"], ["\\notin", "∉"], ["\\subset", "⊂"], ["\\cup", "∪"], ["\\cap", "∩"], ["\\forall", "∀"], ["\\exists", "∃"], ["\\mathbb{R}", "ℝ"], ["\\mathbb{N}", "ℕ"]]],
-      units: [tr("Einheiten & Chemie"), [["\\SI{9.81}{\\metre\\per\\second\\squared}", "9.81 m/s²"], ["\\SI{20}{\\celsius}", "20 °C"], ["\\SI{5}{\\micro\\metre}", "5 µm"], ["\\SI{3.0e8}{\\metre\\per\\second}", "3.0·10⁸ m/s"], ["\\ce{H2O}", "H₂O"], ["\\ce{CO2}", "CO₂"], ["\\ce{2H2 + O2 -> 2H2O}", "2H₂ + O₂ → 2H₂O"], ["\\ce{Na+}", "Na⁺"]]],
-    };
-    let cur = store.get("cheatTab", "keys");
-    const draw = () => {
-      tabs.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.k === cur));
-      box.replaceChildren();
-      const [, rows] = groups[cur];
-      if (cur !== "keys") box.appendChild(el("div", "rd-note", ctx.canInsert() ? tr("Klick fügt den Befehl an der Cursorstelle ein.") : tr("Klick kopiert den Befehl.")));
-      for (const [code, desc] of rows) {
-        const r = el(cur === "keys" ? "div" : "button", "rd-cheat-row" + (cur === "keys" ? " key" : ""));
-        r.append(el(cur === "keys" ? "kbd" : "code", "", code), el("span", "", desc));
-        if (cur !== "keys") r.onclick = () => use(code, cur);
-        box.appendChild(r);
-      }
-    };
-    for (const [k, [label]] of Object.entries(groups)) {
-      const b = el("button", "rd-tab", label); b.dataset.k = k;
-      b.onclick = () => { cur = k; store.set("cheatTab", k); draw(); };
-      tabs.appendChild(b);
+  const HAEUFIG = ["menue:e-formel", "formeln:\\frac{a}{b}", "formeln:\\sqrt{x}", "formeln:x^{2}", "symbole:\\cdot", "symbole:\\rightarrow",
+    "menue:e-bild", "menue:e-tabelle", "menue:e-fussnote", "menue:e-inhalt", "menue:e-merksatz", "chemie:H2O"];
+  const ZEIGEN_STD = { vorschau: true, erkl: true, befehl: true, ort: true };
+  let lexAlle = null;
+  const lexEintraege = () => lexAlle || (lexAlle = [...ausMenue(MENUE, ctx.trEn || ((x) => x)).filter((e) => !e.nur || e.nur === (invoke ? "desk" : "web")), ...LEXIKON]);
+  const sp = () => (getLang() === "de" ? "de" : "en");
+  const nameVon = (e) => (e.id.startsWith("menue:") ? tr(e.name.de) : e.name[sp()]);
+  const erklVon = (e) => (!e.erkl ? "" : e.id.startsWith("menue:") ? tr(e.erkl.de) : e.erkl[sp()]);
+
+  function lexikon(body) {
+    let zeigen = { ...ZEIGEN_STD, ...store.get("lexikonZeigen", {}) };
+    let gruppe = store.get("lexikonGruppe", "");
+    let mehr = false;
+    const kopf = el("div", "lx-kopf");
+    const q = document.createElement("input");
+    q.type = "search"; q.className = "rd-input lx-suche"; q.placeholder = tr("Suchen …"); q.spellcheck = false;
+    const rad = el("button", "lx-rad");
+    rad.innerHTML = '<svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="10" r="2.6"/><path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M4.7 15.3l1.4-1.4M13.9 6.1l1.4-1.4"/></svg>';
+    rad.title = tr("Was die Einträge zeigen");
+    const einst = el("div", "lx-einst");
+    einst.hidden = true;
+    for (const [k, label] of [["vorschau", "Vorschau"], ["erkl", "Erklärung"], ["befehl", "Befehl"], ["ort", "Ort im Menü"]]) {
+      const l = el("label", "lx-haken");
+      const c = document.createElement("input"); c.type = "checkbox"; c.checked = zeigen[k];
+      c.onchange = () => { zeigen = { ...zeigen, [k]: c.checked }; store.set("lexikonZeigen", zeigen); zeichnen(); };
+      l.append(c, el("span", "", tr(label)));
+      einst.appendChild(l);
     }
-    body.append(tabs, box);
-    draw();
-  }
-  async function use(code, kind) {
-    const text = kind === "units" ? code : "$" + code + "$";
-    if (ctx.canInsert()) { ctx.insert(text, kind === "units" ? code.startsWith("\\ce") ? "mhchem" : "siunitx" : null); toast(tr("Eingefügt"), "ok"); return; }
-    try { await navigator.clipboard.writeText(text); toast(tr("Kopiert: {0}", text), "ok"); } catch { toast(text); }
+    rad.onclick = () => { einst.hidden = !einst.hidden; rad.classList.toggle("on", !einst.hidden); };
+    kopf.append(q, rad);
+    const chips = el("div", "rd-tabs lx-chips");
+    for (const [g, n] of [["", { de: "Alle", en: "All" }], ...Object.entries(LEXIKON_GRUPPEN)]) {
+      const c = el("button", "rd-tab", n[sp()]); c.dataset.g = g;
+      c.onclick = () => { gruppe = g; store.set("lexikonGruppe", g); mehr = false; zeichnen(); };
+      chips.appendChild(c);
+    }
+    const liste = el("div", "lx-liste");
+    body.append(kopf, einst, chips, liste);
+    let t0 = 0;
+    q.addEventListener("input", () => { clearTimeout(t0); t0 = setTimeout(() => { mehr = false; zeichnen(); }, 80); });
+    q.addEventListener("keydown", (e) => { if (e.key === "Enter") liste.querySelector(".lx-tun")?.click(); });
+    setTimeout(() => q.focus(), 0);
+
+    function zeile(e) {
+      const r = el("div", "lx-eintrag");
+      const oben = el("div", "lx-oben");
+      if (zeigen.vorschau && (e.vorschau || e.symbol)) {
+        const v = el("span", "lx-vorschau");
+        if (e.mathe && ctx.katex) ctx.katex(e.vorschau, v);
+        else if (e.symbol) v.innerHTML = e.symbol;
+        else v.textContent = e.gruppe === "tasten" ? K(e.vorschau) : e.vorschau;
+        oben.appendChild(v);
+      }
+      oben.appendChild(el("b", "lx-name", nameVon(e)));
+      const tun = el("button", "lx-tun");
+      if (e.elId) { tun.textContent = tr("Ausführen"); tun.onclick = () => { merke(e); if (!ctx.ausfuehren || !ctx.ausfuehren(e.elId)) toast(tr("Diese Funktion gibt es hier nicht.")); }; }
+      else if (e.einfuegen) {
+        tun.textContent = ctx.canInsert() ? tr("Einfügen") : tr("Kopieren");
+        tun.onclick = async () => {
+          merke(e);
+          if (ctx.canInsert()) { ctx.insert(e.einfuegen); toast(tr("Eingefügt"), "ok"); return; }
+          try { await navigator.clipboard.writeText(e.einfuegen); toast(tr("Kopiert: {0}", e.einfuegen), "ok"); } catch { toast(e.einfuegen); }
+        };
+      } else tun.hidden = true;
+      oben.appendChild(tun);
+      r.appendChild(oben);
+      const erkl = erklVon(e);
+      if (zeigen.erkl && erkl) r.appendChild(el("div", "lx-erkl", erkl));
+      if (zeigen.befehl && e.befehl && !e.elId) r.appendChild(el(e.gruppe === "tasten" ? "kbd" : "code", "lx-befehl", e.gruppe === "tasten" ? K(e.befehl) : e.befehl));
+      if (zeigen.ort && e.ort) r.appendChild(el("div", "lx-ort", e.ortTeile.map((x) => tr(x)).join(" → ")));
+      return r;
+    }
+    function merke(e) {
+      const z = [e.id, ...store.get("lexikonZuletzt", []).filter((x) => x !== e.id)].slice(0, 8);
+      store.set("lexikonZuletzt", z);
+    }
+    function abschnitt(titel, eintraege) {
+      if (!eintraege.length) return;
+      liste.appendChild(el("div", "lx-abschnitt", titel));
+      for (const e of eintraege) liste.appendChild(zeile(e));
+    }
+    function zeichnen() {
+      chips.querySelectorAll(".rd-tab").forEach((c) => c.classList.toggle("on", c.dataset.g === gruppe));
+      liste.replaceChildren();
+      const alle = lexEintraege();
+      const nachId = new Map(alle.map((e) => [e.id, e]));
+      const text = q.value.trim();
+      let treffer;
+      if (text) treffer = suche(alle, text);
+      else if (gruppe) treffer = alle.filter((e) => e.gruppe === gruppe);
+      else {
+        abschnitt(tr("Zuletzt benutzt"), store.get("lexikonZuletzt", []).map((id) => nachId.get(id)).filter(Boolean));
+        abschnitt(tr("Häufig gebraucht"), HAEUFIG.map((id) => nachId.get(id)).filter(Boolean));
+        liste.appendChild(el("div", "rd-note lx-tipp", tr("Tippe oben, was du machen möchtest – zum Beispiel «Bruch», «Pfeil» oder «zwei Spalten».")));
+        return;
+      }
+      if (gruppe) treffer = treffer.filter((e) => e.gruppe === gruppe);
+      if (!treffer.length) { liste.appendChild(el("div", "rd-note", tr("Nichts gefunden. Versuch es mit einem anderen Wort."))); return; }
+      const n = mehr ? treffer.length : Math.min(treffer.length, 40);
+      for (const e of treffer.slice(0, n)) liste.appendChild(zeile(e));
+      if (n < treffer.length) {
+        const m = el("button", "lx-mehr", tr("Alle {0} Treffer zeigen", treffer.length));
+        m.onclick = () => { mehr = true; zeichnen(); };
+        liste.appendChild(m);
+      }
+    }
+    zeichnen();
   }
 
   /* ---------- Suche in allen Projekten ---------- */

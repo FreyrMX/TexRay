@@ -99,3 +99,7 @@ test("jedes Paket eines Eintrags wird beim Einfügen automatisch erkannt", () =>
     assert.ok(r.re.test(e.einfuegen), e.id + ": Regel " + p + " trifft nicht");
   }
 });
+
+test("ein Wort im Namen zählt mehr als dasselbe Stichwort («pfeil»)", () => {
+  assert.match(erster("pfeil").name.de, /Pfeil/);
+});

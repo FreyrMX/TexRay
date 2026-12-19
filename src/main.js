@@ -6,7 +6,7 @@ import { closeBrackets } from "@codemirror/autocomplete";
 import { stex } from "@codemirror/legacy-modes/mode/stex";
 import katex from "katex";
 import "katex/contrib/mhchem";
-import { tr, setLang, getLang, translateDom, LANGS, pickLang } from "./i18n.js";
+import { tr, trEn, setLang, getLang, translateDom, LANGS, pickLang } from "./i18n.js";
 import { applyColors, validColors } from "./themes.js";
 import { initDesign } from "./design.js";
 import { initProjects } from "./projects.js";
@@ -5641,6 +5641,8 @@ if (invoke) {
     canReport: () => !!bericht && (!steuerung || steuerung.feature("fehlerbericht")),
     openReport: () => bericht && bericht.open(),
     insert: (text) => { view.focus(); view.dispatch(view.state.replaceSelection(text), { userEvent: "input" }); },
+    trEn, ausfuehren: (elId) => menue.ausfuehren(elId),
+    katex: (tex, node) => { try { katex.render(tex, node, { throwOnError: false }); } catch { node.textContent = tex; } },
     project: () => projects && projects.project,
     openAt: async (path, line, term) => {
       await openPath(path);
