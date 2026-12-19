@@ -319,6 +319,20 @@ m331 -1235 c3 -6 26 -19 50 -29 23 -10 60 -37 81 -58 50 -52 120 -191 134
         <button class="rbtn dd" data-menu="m-pkgs" title="Automatisch eingebundene Pakete">Pakete <span class="caret">▾</span></button>
         <button id="btn-docx" class="rbtn desk-only" title="Als Word-Datei (.docx) exportieren"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round" style="vertical-align:-3px"><path d="M5 2.5h7l3 3v12H5z"/><path d="M7.3 9l1.2 5 1.5-4 1.5 4 1.2-5"/></svg> Word (.docx)</button>
       </div>
+    <!-- 0.16: neue Einstellungen für Layout und Dokument (dokeinstellungen.js) -->
+      <div class="pool" data-pool="neu016">
+        <label class="rf"><span>Druck</span><select id="pg-druck"><option value="einseitig">Einseitig</option><option value="beidseitig">Beidseitig</option></select></label>
+        <label class="rf" title="Zwei Spalten für das ganze Dokument; drei Spalten für einen Abschnitt gibt es im Lexikon unter «Spalten ab hier»"><span>Spalten</span><select id="pg-spalten"><option value="1">1 Spalte</option><option value="2">2 Spalten</option></select></label>
+        <label class="rf"><span>Absätze trennen</span><select id="pg-absatz"><option value="einzug">Mit Einzug</option><option value="leerzeile">Mit Leerzeile</option></select></label>
+        <label class="rf"><span>Seitenzahlen</span><select id="pg-seitenzahlen"><option value="arabisch">1, 2, 3</option><option value="roemisch">i, ii, iii</option><option value="ohne">Keine</option></select></label>
+        <label class="rf rf-wide"><span>Untertitel / Schule</span><input id="meta-subtitle" placeholder="z.B. Maturaarbeit 2026"></label>
+        <label class="rf"><span>Überschriften nummerieren</span><select id="doc-nummer"><option value="">Wie üblich</option><option value="0">Keine Nummern</option><option value="1">Nur Ebene 1</option><option value="2">Bis Ebene 2</option><option value="3">Bis Ebene 3</option><option value="4">Bis Ebene 4</option></select></label>
+        <label class="rf"><span>Inhaltsverzeichnis bis</span><select id="doc-toctiefe"><option value="">Wie üblich</option><option value="1">Ebene 1</option><option value="2">Ebene 2</option><option value="3">Ebene 3</option><option value="4">Ebene 4</option></select></label>
+        <label class="rf"><span>Gleichungen &amp; Abbildungen</span><select id="doc-prokapitel"><option value="">Fortlaufend: (1), (2)</option><option value="1">Pro Kapitel: (2.1)</option></select></label>
+        <label class="rf"><span>Links im PDF</span><select id="doc-links"><option value="">Wie üblich</option><option value="farbig">Farbig</option><option value="umrandet">Umrandet</option><option value="unsichtbar">Unsichtbar</option></select></label>
+        <label class="rf rf-check" title="Schreibt «Entwurf» quer über jede Seite"><input type="checkbox" id="doc-wasserzeichen"> <span>Wasserzeichen «Entwurf»</span></label>
+        <label class="rf rf-check" title="Zeilennummern am Rand, praktisch für Korrekturen"><input type="checkbox" id="doc-zeilennummern"> <span>Zeilennummern</span></label>
+      </div>
     </div>
   </header>
 

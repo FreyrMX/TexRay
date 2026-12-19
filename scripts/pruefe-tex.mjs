@@ -1,0 +1,59 @@
+/* Prüft neue LaTeX-Bausteine mit Tectonic im echten PDF (nur für die Entwicklung).
+   node scripts/pruefe-tex.mjs einstellungen | befehle | lexikon
+   Kompiliert im Temp-Ordner, druckt Fehler und Warnungen und endet mit Code 1, wenn ein Lauf scheitert. */
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen } from "../src/dokeinstellungen.js";
+
+const hier = path.dirname(fileURLToPath(import.meta.url));
+const TECTONIC = path.join(hier, "..", "src-tauri", "binaries", "tectonic-x86_64-pc-windows-msvc.exe");
+const KOPF = ["\\usepackage{fontspec}", "\\usepackage[english,ngerman]{babel}", "\\usepackage{amsmath}", "\\usepackage{amssymb}", "\\usepackage{graphicx}", "\\usepackage[table]{xcolor}"];
+const TEXT = "Eine Ellipse ist die Menge aller Punkte, deren Abstände zu zwei festen Punkten zusammen gleich gross sind. ".repeat(12);
+
+export function kompiliere(name, tex, dateien = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "texray-pruefe-"));
+  fs.writeFileSync(path.join(dir, name + ".tex"), tex);
+  for (const [n, inhalt] of Object.entries(dateien)) fs.writeFileSync(path.join(dir, n), inhalt);
+  try {
+    const out = execFileSync(TECTONIC, ["-X", "compile", "--keep-logs", name + ".tex"], { cwd: dir, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+    const log = fs.readFileSync(path.join(dir, name + ".log"), "utf8");
+    const warn = (log.match(/^(LaTeX|Package) [^\n]*Warning[^\n]*/gm) || []).filter((w) => !/Font shape|Label\(s\) may have changed|rerun/i.test(w));
+    return { ok: fs.existsSync(path.join(dir, name + ".pdf")), warn, dir, out };
+  } catch (e) {
+    return { ok: false, fehler: String(e.stderr || e.message).split("\n").filter((l) => /error|!/.test(l)).slice(0, 12).join("\n"), dir };
+  }
+}
+
+function dokument({ e = STANDARD_EINST, cls = "article", lang = "de", praeambel = [], koerper }) {
+  const opts = klassenOptionen(e);
+  return [
+    `\\documentclass${opts.length ? `[${opts.join(",")}]` : ""}{${cls}}`, ...KOPF, ...praeambel, ...praeambelZeilen(e, { cls, lang }),
+    `\\title{${titelBauen("Kegelschnitte", e)}}`, "\\author{Test}", "\\date{\\today}",
+    "\\begin{document}", ...koerperAnfang(e), koerper, ...koerperEnde(e), "\\end{document}", "",
+  ].join("\n");
+}
+
+const KOERPER = `\\maketitle\n\\tableofcontents\n\\section{Einleitung}\n${TEXT}\n\\subsection{Mehr}\n${TEXT}\n\\begin{equation}a^2+b^2=c^2\\end{equation}\n\\begin{figure}[h]\\centering\\rule{2cm}{1cm}\\caption{Ein Bild}\\end{figure}\n\\href{https://texray.org}{TexRay}\n\\subsubsection{Noch tiefer}\n${TEXT}`;
+
+function einstellungen() {
+  const faelle = [
+    ["alles an (article)", { spalten: 2, absatz: "leerzeile", nummerTiefe: 2, tocTiefe: 2, proKapitel: true, links: "farbig", druck: "beidseitig", seitenzahlen: "roemisch", untertitel: "Maturaarbeit", wasserzeichen: true, zeilennummern: true }, "article"],
+    ["umrandete Links, pro Kapitel (report)", { proKapitel: true, links: "umrandet", seitenzahlen: "ohne" }, "report"],
+    ["unsichtbare Links, keine Nummern", { links: "unsichtbar", nummerTiefe: 0 }, "article"],
+  ];
+  let ok = true;
+  for (const [name, x, cls] of faelle) {
+    const r = kompiliere("einst", dokument({ e: { ...STANDARD_EINST, ...x }, cls, praeambel: ["\\usepackage[hidelinks]{hyperref}"], koerper: KOERPER.replace("\\section{Einleitung}", cls === "report" ? "\\chapter{Einleitung}\\section{Einleitung}" : "\\section{Einleitung}") }));
+    console.log((r.ok ? "OK   " : "FEHLER ") + name + (process.env.PRUEFE_ORDNER ? "  [" + r.dir + "]" : "") + (r.fehler ? "\n" + r.fehler : "") + (r.warn && r.warn.length ? "\n  " + r.warn.join("\n  ") : ""));
+    ok = ok && r.ok;
+  }
+  return ok;
+}
+
+const was = process.argv[2] || "einstellungen";
+const laeufe = { einstellungen };
+if (!laeufe[was]) { console.error("Unbekannt: " + was); process.exit(2); }
+process.exit(laeufe[was]() ? 0 : 1);

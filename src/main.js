@@ -17,6 +17,7 @@ import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
 import { initGroesse } from "./groesse.js";
 import { initMenueleiste } from "./menueleiste.js";
+import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen, ausDokument } from "./dokeinstellungen.js";
 import { initSteuerung } from "./steuerung.js";
 import { initBericht } from "./bericht.js";
 import { initAdminApp } from "./admin-app.js";
@@ -3771,8 +3772,11 @@ function classOptsAndSizeLine() {
   if (isKoma()) { if (fs !== 11) opts.unshift(`fontsize=${fs}pt`); }
   else if (STD_SIZES.includes(fs)) { if (fs !== 10) opts.unshift(`${fs}pt`); }
   else sizeLine = `\\usepackage[fontsize=${fs}pt]{scrextend}`;
+  for (const o of klassenOptionen(einst())) if (!opts.includes(o)) opts.push(o);
   return { opts: opts.join(","), sizeLine };
 }
+/* Einstellungen aus Layout/Dokument (dokeinstellungen.js), fehlende Werte = Standard */
+const einst = () => ({ ...STANDARD_EINST, ...(meta.ein || {}) });
 const BABEL = { de: "\\usepackage[ngerman]{babel}", "de-CH": "\\usepackage[nswissgerman]{babel}", en: "\\usepackage[english]{babel}" };
 /* Dokumentsprache genau (Deutsch (Schweiz) zählt sonst überall als Deutsch) */
 const langKey = () => (meta.lang === "en" ? "en" : meta.lang === "de-CH" ? "de-CH" : "de");
@@ -4536,6 +4540,7 @@ function buildTex(body) {
   for (const b of basePkgs()) if (!extraPkgs.has(pkgName(b.line))) head.push(b.line);
   for (const p of pkgsNow) if (!extraPkgs.has(p.pkg)) head.push(p.line || `\\usepackage{${p.pkg}}`);
   head.push(...pageLines(extraPkgs));
+  head.push(...praeambelZeilen(einst(), { cls: meta.cls, lang: docLang() }));
   if (!/emergencystretch/.test(meta.extra || "")) head.push(EMERG);
   if (!enterBreakOn()) head.push(ENTER_OFF);
   else head.push(WORD_PAR);
@@ -4553,10 +4558,11 @@ function buildTex(body) {
   if (!extraPkgs.has("fontspec") && !WIN_FONTS[(meta.page || {}).font] && (!extraPkgs.has("fontenc") || /\\usepackage\[T1\]\{fontenc\}/.test(extra.join("\n")))) head.push(UNI_XE);
   // Pfeile erst danach: die Zeile davor legt ← und → auf Textzeichen, die in Formeln falsch herauskämen
   if (macrosNow.some((mc) => mc.line === ARROW_LINE) && !/% TexRay: Pfeile/.test(meta.extra || "")) head.push(ARROW_LINE);
-  head.push("", `\\title{${metaRaus(meta.title)}}`, `\\author{${metaRaus(meta.author)}}`, `\\date{${metaRaus(meta.date)}}`, "", "\\begin{document}");
+  head.push("", `\\title{${titelBauen(metaRaus(meta.title), { untertitel: metaRaus(einst().untertitel) })}}`, `\\author{${metaRaus(meta.author)}}`, `\\date{${metaRaus(meta.date)}}`, "", "\\begin{document}", ...koerperAnfang(einst()));
   const before = head.join("\n") + "\n";
   const bodyLine = before.split("\n").length; // erste Zeile des Inhalts (1-basiert)
-  return { tex: before + bodyOut.trimEnd() + "\n\\end{document}\n", bodyLine };
+  const ende = koerperEnde(einst());
+  return { tex: before + bodyOut.trimEnd() + "\n" + (ende.length ? ende.join("\n") + "\n" : "") + "\\end{document}\n", bodyLine };
 }
 function fullTex() { return buildTex().tex; }
 const LST_LANG = { python: "Python", python3: "Python", py: "Python", r: "R", s: "R", splus: "R", c: "C", cpp: "C++", "c++": "C++", java: "Java", bash: "bash", sh: "bash", shell: "bash", console: "bash", html: "HTML", xml: "XML", sql: "SQL", matlab: "Matlab", octave: "Octave", perl: "Perl", php: "PHP", ruby: "Ruby", tex: "TeX", latex: "TeX", fortran: "Fortran", haskell: "Haskell", lisp: "Lisp", csharp: "[Sharp]C", cs: "[Sharp]C", gnuplot: "Gnuplot", vhdl: "VHDL", verilog: "Verilog", pascal: "Pascal", prolog: "Prolog", tcl: "tcl", lua: "Lua" };
@@ -4581,7 +4587,7 @@ function parseTex(src) {
   const e = src.lastIndexOf("\\end{document}");
   if (b < 0) return { body: src, meta: {} };
   let pre = src.slice(0, b);
-  const body = spaceToBlanks(src.slice(b + "\\begin{document}".length, e < 0 ? undefined : e).replace(/^\s*\n/, "").trimEnd()) + "\n";
+  let body = spaceToBlanks(src.slice(b + "\\begin{document}".length, e < 0 ? undefined : e).replace(/^\s*\n/, "").trimEnd()) + "\n";
   const m = {};
   const dc = /\\documentclass(?:\[([^\]]*)\])?\{([^}]*)\}[^\n]*\n?/.exec(pre);
   let fsFound = null;
@@ -4631,6 +4637,10 @@ function parseTex(src) {
   lines = lines.filter((l) => l !== WORD_PAR && l !== EMERG);
   // Fremde Dateien (z.B. aus Overleaf) öffnen immer mit «Enter = neue Zeile» (Word-Stil); umstellen lässt es sich unter Seite
   if (lines.includes(ENTER_OFF)) { m.page.enterBreak = false; lines = lines.filter((l) => l !== ENTER_OFF); }
+  // Einstellungen aus Layout/Dokument wiedererkennen (Spalten, Nummerierung, Links, Untertitel …)
+  const de = ausDokument({ praeambel: lines, klassenOpt: (m.clsOpts || "").split(",").map((x) => x.trim()).filter(Boolean), koerper: body, titel: m.title });
+  lines = de.praeambel; m.clsOpts = de.klassenOpt.join(","); body = de.koerper; m.title = de.titel;
+  if (Object.keys(STANDARD_EINST).some((k) => de.e[k] !== STANDARD_EINST[k])) m.ein = de.e;
   m.extra = lines.join("\n");
   return { body, meta: m };
 }
@@ -5062,6 +5072,7 @@ document.getElementById("m-code").onclick = () => setMode(true);
 
 const META_KEYS = ["title", "author", "date", "cls", "name", "extra", "lang"];
 function fillMetaInputs() {
+  if (typeof fillEinstInputs === "function") try { fillEinstInputs(); } catch {}
   for (const k of META_KEYS) {
     const input = document.getElementById("meta-" + k);
     if (k === "cls" && ![...input.options].some((o) => o.value === meta.cls)) input.add(new Option(meta.cls, meta.cls));
@@ -5076,6 +5087,33 @@ for (const k of META_KEYS) {
     } });
 }
 fillMetaInputs();
+
+/* Neue Einstellungen in Layout und Dokument (0.16): Feld → meta.ein → Präambel (dokeinstellungen.js) */
+const EINST_FELDER = {
+  "pg-druck": ["druck", (v) => v], "pg-spalten": ["spalten", (v) => +v], "pg-absatz": ["absatz", (v) => v], "pg-seitenzahlen": ["seitenzahlen", (v) => v],
+  "meta-subtitle": ["untertitel", (v) => v], "doc-nummer": ["nummerTiefe", (v) => (v === "" ? null : +v)], "doc-toctiefe": ["tocTiefe", (v) => (v === "" ? null : +v)],
+  "doc-prokapitel": ["proKapitel", (v) => v === "1"], "doc-links": ["links", (v) => v || null],
+  "doc-wasserzeichen": ["wasserzeichen", null], "doc-zeilennummern": ["zeilennummern", null],
+};
+function fillEinstInputs() {
+  const e = einst();
+  for (const [id, [k]] of Object.entries(EINST_FELDER)) {
+    const f = document.getElementById(id);
+    if (!f) continue;
+    if (f.type === "checkbox") f.checked = !!e[k];
+    else f.value = e[k] === null ? "" : typeof e[k] === "boolean" ? (e[k] ? "1" : "") : String(e[k]);
+  }
+}
+for (const [id, [k, wert]] of Object.entries(EINST_FELDER)) {
+  const f = document.getElementById(id);
+  if (!f) continue;
+  f.addEventListener(f.tagName === "INPUT" && f.type !== "checkbox" ? "input" : "change", () => {
+    const e = { ...einst(), [k]: f.type === "checkbox" ? f.checked : wert(f.value) };
+    meta.ein = Object.keys(STANDARD_EINST).some((x) => e[x] !== STANDARD_EINST[x]) ? e : undefined;
+    store.set("meta", meta); markDirty(); updateSidebar(); schedulePreview(); view.dispatch({ effects: refresh.of(null) });
+  });
+}
+fillEinstInputs();
 
 const modal = document.getElementById("modal");
 document.getElementById("show-tex").onclick = () => {
@@ -5376,7 +5414,7 @@ function loadDoc(path, content) {
     if (mainPath && invoke) invoke("read_path", { path: mainPath }).then((src) => {
       // Einstellungen (Pakete, Seite, Titel …) gehören zur Hauptdatei
       const p = parseTex(src);
-      Object.assign(meta, { title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de" }, p.meta, { name: meta.name });
+      Object.assign(meta, { title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de", ein: undefined }, p.meta, { name: meta.name });
       store.set("meta", meta); fillMetaInputs(); fillPageInputs(); updateSidebar();
       mainMetaJSON = JSON.stringify(meta);
     }).catch(() => {});
@@ -5390,7 +5428,7 @@ function loadDoc(path, content) {
     return;
   }
   const p = parseTex(content);
-  Object.assign(meta, { title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de" }, p.meta, { name: meta.name });
+  Object.assign(meta, { title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de", ein: undefined }, p.meta, { name: meta.name });
   store.set("meta", meta);
   fillMetaInputs();
   fillPageInputs();
@@ -5497,7 +5535,7 @@ if (invoke) {
     ask: askText, confirmBox, toast,
   });
   /* Freunde, Chat, geteilte Dokumente */
-  const metaFrom = (m) => { const c = JSON.parse(JSON.stringify(Object.assign({ title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de" }, m || {}))); delete c.name; return c; };
+  const metaFrom = (m) => { const c = JSON.parse(JSON.stringify(Object.assign({ title: "", author: "", date: "", cls: "article", clsOpts: "", extra: "", page: {}, lang: "de", ein: null }, m || {}))); delete c.name; return c; };
   const social = initSocial({
     view, store, tr, el, toast, askText, confirmBox, invoke,
     getProject: () => projects && projects.project,
