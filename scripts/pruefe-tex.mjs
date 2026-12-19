@@ -7,6 +7,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen } from "../src/dokeinstellungen.js";
+import { BEFEHLE, NEUE_PKG_RULES, NEUE_MAKROS, befehlText } from "../src/neue-befehle.js";
 
 const hier = path.dirname(fileURLToPath(import.meta.url));
 const TECTONIC = path.join(hier, "..", "src-tauri", "binaries", "tectonic-x86_64-pc-windows-msvc.exe");
@@ -53,7 +54,31 @@ function einstellungen() {
   return ok;
 }
 
+const BIB = "@book{knuth,\n  author = {Donald E. Knuth},\n  title = {The TeXbook},\n  publisher = {Addison-Wesley},\n  year = {1984}\n}\n";
+function befehle() {
+  const teile = [];
+  for (const [id, b] of Object.entries(BEFEHLE)) {
+    for (const o of b.optionen ? b.optionen.map((x) => x.wert) : [undefined]) {
+      let t = befehlText(id, o);
+      if (b.art === "wrap" || (b.optionen && b.optionen[0].baustein.art === "wrap")) t = t.replace("{}", "{Beispieltext}");
+      if (id === "zitieren") t = "\\cite{knuth}";
+      teile.push(`% ${id}${o ? " " + o : ""}\n${t}`);
+    }
+  }
+  const pre = ["\\usepackage{siunitx}", "\\usepackage{enumitem}", "\\usepackage{booktabs}", "\\usepackage[backend=bibtex]{biblatex}", "\\addbibresource{quellen.bib}",
+    ...NEUE_PKG_RULES.map((r) => r.line || `\\usepackage{${r.pkg}}`), ...NEUE_MAKROS.map((m) => m.line)];
+  let ok = true;
+  for (const lang of ["de", "en"]) {
+    const babel = lang === "en" ? "\\usepackage[ngerman,english]{babel}" : "";
+    const tex = dokument({ praeambel: babel ? [babel, ...pre] : pre, koerper: "\\maketitle\n\\section{Alles}\n" + TEXT + "\n" + teile.join("\n\n") + "\n" });
+    const r = kompiliere("befehle", tex, { "quellen.bib": BIB });
+    console.log((r.ok ? "OK   " : "FEHLER ") + "alle Bausteine (" + lang + ")" + (process.env.PRUEFE_ORDNER ? "  [" + r.dir + "]" : "") + (r.fehler ? "\n" + r.fehler : "") + (r.warn && r.warn.length ? "\n  " + r.warn.join("\n  ") : ""));
+    ok = ok && r.ok;
+  }
+  return ok;
+}
+
 const was = process.argv[2] || "einstellungen";
-const laeufe = { einstellungen };
+const laeufe = { einstellungen, befehle };
 if (!laeufe[was]) { console.error("Unbekannt: " + was); process.exit(2); }
 process.exit(laeufe[was]() ? 0 : 1);

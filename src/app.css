@@ -1542,3 +1542,12 @@ body:has(.mb-modal) .menu { z-index: 60; }
 .mb-tipp { position: fixed; z-index: 70; display: flex; align-items: center; gap: 10px; max-width: 340px; background: var(--ink); color: var(--paper); padding: 10px 12px; border-radius: 10px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.2); animation: wn-in .15s ease-out; }
 .mb-tipp::before { content: ""; position: absolute; top: -6px; right: 28px; border: 6px solid transparent; border-top: 0; border-bottom-color: var(--ink); }
 .mb-tipp button { flex: none; }
+/* Kästen im Editor (0.16): Merksatz, Definition/Satz/Beispiel, Beweis */
+.cm-line.cm-kasten { border-left: 1px solid var(--k-rand); border-right: 1px solid var(--k-rand); background: var(--k-bg); padding-left: 12px !important; padding-right: 12px !important; }
+.cm-line.cm-kasten-auf { border-top: 1px solid var(--k-rand); border-top-left-radius: 6px; border-top-right-radius: 6px; padding-top: 3px; margin-top: 4px; }
+.cm-line.cm-kasten-zu { border-bottom: 1px solid var(--k-rand); border-bottom-left-radius: 6px; border-bottom-right-radius: 6px; padding-bottom: 3px; margin-bottom: 4px; }
+.cm-kasten-merk { --k-rand: #d08a2a; --k-bg: color-mix(in srgb, #f3c46b 14%, transparent); }
+.cm-kasten-satz { --k-rand: color-mix(in srgb, var(--accent) 55%, transparent); --k-bg: color-mix(in srgb, var(--accent) 6%, transparent); }
+.cm-kasten-beweis { --k-rand: transparent; --k-bg: transparent; border-left: 2px solid var(--line) !important; }
+#m-baustein .mi-row { display: block; width: 100%; text-align: left; border: 0; background: none; padding: 6px 10px; border-radius: 6px; font-size: 13px; color: var(--ink); cursor: pointer; }
+#m-baustein .mi-row:hover { background: var(--accent-soft); }

@@ -17,6 +17,7 @@ import { initBackstage } from "./backstage.js";
 import { initRail } from "./rail.js";
 import { initGroesse } from "./groesse.js";
 import { initMenueleiste } from "./menueleiste.js";
+import { BEFEHLE, NEUE_PKG_RULES, NEUE_MAKROS, NEUE_ENV_LABEL } from "./neue-befehle.js";
 import { STANDARD_EINST, praeambelZeilen, klassenOptionen, koerperAnfang, koerperEnde, titelBauen, ausDokument } from "./dokeinstellungen.js";
 import { initSteuerung } from "./steuerung.js";
 import { initBericht } from "./bericht.js";
@@ -1396,7 +1397,10 @@ const ENV_LABEL = {
   itemize: "Aufzählung", enumerate: "Nummerierte Liste", description: "Beschreibungsliste",
   figure: "Abbildung", table: "Tabelle", center: "Zentriert", flushleft: "Linksbündig", flushright: "Rechtsbündig", abstract: "Zusammenfassung",
   quote: "Zitat", quotation: "Zitat", tabular: "Tabelleninhalt", verbatim: "Unformatierter Text",
+  ...NEUE_ENV_LABEL,
 };
+/* Kästen (0.16): Zeilen in diesen Umgebungen erscheinen im Editor gerahmt wie im PDF */
+const KASTEN_ENV = { TRmerksatz: "merk", TRdefinition: "satz", TRsatz: "satz", TRbeispiel: "satz", proof: "beweis" };
 // Zeilen, die Struktur sind (kein Fliesstext)
 const STRUCT_CMD = /^\\(begin|end|(sub)*section|chapter|paragraph|part|label|caption|centering|raggedright|raggedleft|maketitle|tableofcontents|listoffigures|listoftables|printbibliography|bibliography|bibliographystyle|addbibresource|includegraphics|TRhinten|TRvorne|vspace|newpage|clearpage|pagebreak|item|hline|input|include|newcommand|renewcommand|def|setlength|usepackage|bigskip|medskip|smallskip|par|\[|\]|schemestart|schemestop|setchemfig|definesubmol|addcontentsline|addtocontents|thispagestyle|pagestyle|appendix|setcounter|addtocounter|sisetup|hypersetup|printindex|frontmatter|mainmatter|backmatter|FloatBarrier)\b|^\\[\[\]]|^\$\$|^%/;
 const FORMAT_CLS = { textbf: "cm-bold", textit: "cm-italic", emph: "cm-italic", underline: "cm-underline", texttt: "cm-mono", sout: "cm-strike", textsuperscript: "cm-sup", textsubscript: "cm-sub" };
@@ -1587,6 +1591,7 @@ function buildDecorations(state) {
   const itemRef = new Map(); // \label in einem Aufzählungspunkt → Nummer für \ref
   const alignStack = [];
   const envGuards = [];
+  const kastenStack = [];
   const curAlign = () => { for (let i = alignStack.length - 1; i >= 0; i--) if (alignStack[i].align) return alignStack[i].align; return null; };
   for (let n = 1; n <= doc.lines; n++) {
     const l = doc.line(n);
@@ -1598,6 +1603,12 @@ function buildDecorations(state) {
     }
     const t = l.text;
     const onLine = near(l.from, l.to);
+    {
+      const kb = /^\s*\\(begin|end)\{([a-zA-Z]+)\}/.exec(t), art = kb && KASTEN_ENV[kb[2]];
+      if (art && kb[1] === "begin") kastenStack.push(art);
+      if (kastenStack.length) decos.push(Decoration.line({ class: "cm-kasten cm-kasten-" + kastenStack[kastenStack.length - 1] + (art && kb[1] === "begin" ? " cm-kasten-auf" : art ? " cm-kasten-zu" : "") }).range(l.from));
+      if (art && kb[1] === "end") kastenStack.pop();
+    }
 
     // \\ (bzw. \\[2cm]) am Zeilenende: im Editor ist die Zeile ohnehin zu Ende → unsichtbar, Abstand darunter wie im PDF
     const br = !onLine && !/% TexRay: Zeilenumbruch$/.test(t) && /^(.*?[^\\\s])?\s*(\\\\)(\[([^\]]*)\])?\s*$/.exec(t);
@@ -3607,6 +3618,7 @@ const PKG_RULES = [
   { pkg: "caption", re: /\\captionof\{/, why: "Bildbeschriftung in Listen" },
   { pkg: "chemfig", re: /\\(chemfig|schemestart|setchemfig|definesubmol)\b/, why: "Strukturformeln" },
   { pkg: "mhchem", line: "\\usepackage[version=4]{mhchem}", re: /\\ce\{/, why: "Chemische Formeln" },
+  ...NEUE_PKG_RULES,
   { pkg: "hyperref", line: "\\usepackage[hidelinks]{hyperref}", re: /\\(href|url|autoref)\b/, why: "Links" },
 ];
 const HLC_OLD = "\\newcommand{\\hlc}[2]{{\\setlength{\\fboxsep}{1pt}\\colorbox[HTML]{#1}{\\strut #2}}}";
@@ -3673,6 +3685,7 @@ const MACROS = [
   { name: "\\hlc", line: HLC_LINE, re: /\\hlc\{/, def: /\\(newcommand|def|renewcommand)\s*\{?\\hlc\b/, why: "Markieren" },
   // \indent wirkt in LaTeX nach Überschriften nicht (der erste Absatz wird dort nie eingerückt). TexRay sorgt dafür, dass \indent immer einrückt.
   { name: "\\indent", line: INDENT_LINE, re: /\\indent(?![a-zA-Z])/, def: /\\(renewcommand|let|def)\s*\{?\\indent\b/, why: "Einzug" },
+  ...NEUE_MAKROS,
 ];
 /* Schriften, die auf jedem Windows-PC installiert sind. TexRay liefert sie nicht mit (das erlaubt Microsoft nicht), das PDF nimmt sie
    direkt aus dem Windows-Ordner. Zuerst über die Datei (schnell), sonst über den Namen (durchsucht alle Schriften des PCs);
@@ -4647,7 +4660,37 @@ function parseTex(src) {
 
 /* Menüleiste aus der Liste in menue.js (ab 0.16): hängt die bestehenden Knöpfe in Blöcke um,
    bevor sie unten ihre Klick-Behandlung bekommen */
-const BEFEHL_AKTIONEN = {};
+/* Neue Bausteine (neue-befehle.js) mit den bestehenden Helfern einsetzen */
+function bausteinEinsetzen(v, b) {
+  if (b.art === "wrap") return wrap(v, b.cmd);
+  if (b.art === "block") return insertBlock(v, b.vor, tr(b.mitte), b.nach, { cursorEnd: !b.mitte });
+  // inline: an der Cursorstelle; eine Auswahl wird zum Inhalt
+  const sel = v.state.selection.main, mitte = sel.empty ? tr(b.mitte) : v.state.sliceDoc(sel.from, sel.to);
+  const from = sel.from + b.vor.length;
+  v.dispatch({ changes: { from: sel.from, to: sel.to, insert: b.vor + mitte + b.nach }, selection: { anchor: from, head: from + mitte.length }, scrollIntoView: true, userEvent: "input" });
+  v.focus();
+  return true;
+}
+/* Auswahl-Bausteine (Listenstil, Abstand, Spalten ab hier): kleines Menü unter dem Knopf */
+function bausteinWahl(v, b, knopf) {
+  document.getElementById("m-baustein")?.remove();
+  const m = document.createElement("div");
+  m.id = "m-baustein"; m.className = "menu";
+  for (const o of b.optionen) {
+    const k = document.createElement("button");
+    k.className = "mi-row"; k.textContent = tr(o.text);
+    k.addEventListener("mousedown", (e) => e.preventDefault());
+    k.addEventListener("click", () => { closeMenus(); m.remove(); bausteinEinsetzen(v, o.baustein); });
+    m.appendChild(k);
+  }
+  document.body.appendChild(m);
+  const r = (knopf && knopf.getBoundingClientRect().width ? knopf : document.querySelector(".mb-modal .mb-fenster") || document.body).getBoundingClientRect();
+  m.style.top = r.bottom + 4 + "px";
+  m.style.left = Math.max(8, Math.min(r.left, viewW() - m.offsetWidth - 8)) + "px";
+  m.hidden = false;
+  openMenu = m;
+}
+const BEFEHL_AKTIONEN = Object.fromEntries(Object.entries(BEFEHLE).map(([id, b]) => [id, (v, knopf) => (b.art === "wahl" ? bausteinWahl(v, b, knopf) : bausteinEinsetzen(v, b))]));
 function menueBefehl(id, knopf) {
   closeMenus();
   const f = BEFEHL_AKTIONEN[id];
