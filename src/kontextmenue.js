@@ -50,7 +50,8 @@ export function initKontextmenue({ tr, toast, editorEintraege }) {
     }
     document.body.appendChild(m);
     const r = m.getBoundingClientRect();
-    m.style.left = Math.max(6, Math.min(x, innerWidth - r.width - 6)) + "px";
+    const rechts = innerWidth - (document.querySelector(".rail")?.offsetWidth || 0); // nicht über die Symbolleiste rechts
+    m.style.left = Math.max(6, Math.min(x, rechts - r.width - 6)) + "px";
     m.style.top = Math.max(6, y + r.height > innerHeight - 6 ? (y - r.height >= 6 && y > innerHeight / 2 ? y - r.height : innerHeight - r.height - 6) : y) + "px";
     offen = m;
     setTimeout(() => {

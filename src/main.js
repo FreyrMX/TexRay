@@ -4777,10 +4777,17 @@ function bausteinWahl(v, b, knopf) {
   }
   document.body.appendChild(m);
   const r = (knopf && knopf.getBoundingClientRect().width ? knopf : document.querySelector(".mb-modal .mb-fenster") || document.body).getBoundingClientRect();
-  m.style.top = r.bottom + 4 + "px";
+  menuUnter(m, r);
   m.style.left = Math.max(8, Math.min(r.left, viewW() - m.offsetWidth - 8)) + "px";
   m.hidden = false;
   openMenu = m;
+}
+/* Menü unter dem Knopf; passt es unten nicht, darüber – oder so hoch wie Platz ist (scrollt dann) */
+function menuUnter(m, r) {
+  m.style.maxHeight = "";
+  const h = m.offsetHeight, unten = innerHeight - r.bottom - 12, oben = r.top - 12;
+  if (h <= unten || unten >= oben) { m.style.top = r.bottom + 4 + "px"; if (h > unten) m.style.maxHeight = unten + "px"; }
+  else { m.style.top = Math.max(8, r.top - 4 - Math.min(h, oben)) + "px"; if (h > oben) m.style.maxHeight = oben + "px"; }
 }
 const BEFEHL_AKTIONEN = Object.fromEntries(Object.entries(BEFEHLE).map(([id, b]) => [id, (v, knopf) => (b.art === "wahl" ? bausteinWahl(v, b, knopf) : bausteinEinsetzen(v, b))]));
 function menueBefehl(id, knopf) {
@@ -4840,7 +4847,7 @@ document.querySelectorAll("[data-menu]").forEach((b) => {
     if (b.dataset.menu === "m-size") fillSizeMenu();
     const r = b.getBoundingClientRect();
     m.hidden = false;
-    m.style.top = r.bottom + 4 + "px";
+    menuUnter(m, r);
     m.style.left = Math.min(r.left, viewW() - m.offsetWidth - 8) + "px";
     b.classList.add("open");
     openMenu = m;

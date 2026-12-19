@@ -103,3 +103,9 @@ test("jedes Paket eines Eintrags wird beim Einfügen automatisch erkannt", () =>
 test("ein Wort im Namen zählt mehr als dasselbe Stichwort («pfeil»)", () => {
   assert.match(erster("pfeil").name.de, /Pfeil/);
 });
+
+test("«einheit» findet Einheiten, keine chemischen Formeln", () => {
+  const top = suche(ALLE, "einheit").slice(0, 8).map((e) => e.befehl || "");
+  assert.ok(top.some((b) => /\\S?I\{|\\si\{|\\SI\{/.test(b)), String(top));
+  assert.equal(top.some((b) => b.startsWith("\\ce{")), false, String(top));
+});

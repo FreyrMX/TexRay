@@ -69,6 +69,12 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
       inh.style.left = Math.max(8, Math.min(r.left, innerWidth - inh.offsetWidth - 8)) + "px";
     });
     const inhalt = html("div", "mb-inhalt");
+    // «Alle Funktionen»: im leeren Block und im aufgeklappten schmalen Block (dort fehlt der ↘-Pfeil unten)
+    const alle = html("button", "mb-alle", '<svg viewBox="0 0 10 10" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 2l6 6M8 4v4H4"/></svg> <span></span>');
+    alle.setAttribute("data-notr", "");
+    alle.addEventListener("mousedown", (e) => e.preventDefault());
+    alle.addEventListener("click", () => { b.classList.remove("auf"); fenster(block.id); });
+    b._alle = alle;
     const fuss = html("div", "mb-fuss", '<span class="mb-name mb-bname"></span>');
     fuss.setAttribute("data-notr", "");
     const pfeil = html("button", "mb-pfeil", '<svg viewBox="0 0 10 10" width="9" height="9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M2 2l6 6M8 4v4H4"/></svg>');
@@ -195,7 +201,7 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
         b.style.marginLeft = abstand ? abstand + "px" : "";
         const inhalt = b.querySelector(".mb-inhalt");
         const zs = sichtbar.map(zelleFuer).filter(Boolean);
-        inhalt.replaceChildren(...zs);
+        inhalt.replaceChildren(...zs, b._alle);
         for (const el of versteckt) { const z = zelleFuer(el); if (z) teile.appendChild(z); }
         b.classList.toggle("mb-leer", !zs.length);
         p.appendChild(b);
@@ -224,6 +230,7 @@ export function initMenueleiste({ store, tr, istDesk, befehl, translate }) {
       const block = MENUE.flatMap((t) => t.bloecke).find((x) => x.id === id);
       b.querySelectorAll(".mb-bname").forEach((s) => (s.textContent = tr(block.name)));
       b.querySelector(".mb-pfeil").title = tr("Alle Funktionen: {0}", tr(block.name));
+      b._alle.querySelector("span").textContent = tr("Alle Funktionen …");
     }
     for (const z of zellen.values()) z.querySelector(".mb-x").title = tr("Ausblenden");
     knopfAnpassen.title = tr("Blöcke umordnen und Knöpfe aus- oder einblenden");

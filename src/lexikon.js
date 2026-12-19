@@ -448,7 +448,9 @@ function bau(gruppe, [befehl, vorschau, de, en, tags, ed, ee], art) {
   const st = t(tags);
   // Name und Gruppe zählen immer als Stichwörter mit (in beiden Sprachen)
   const dazu = (l, ...w) => [...new Set([...l, ...w.map((x) => x.toLowerCase())])];
-  const stichwoerter = { de: dazu(st.de, de, GRUPPEN[gruppe].de), en: dazu(st.en, en, GRUPPEN[gruppe].en) };
+  // «Chemie & Einheiten» nicht als Ganzes: sonst findet «einheit» auch jede chemische Formel
+  const gr = art === "chemie" ? ["Chemie", "Chemistry"] : art === "einheit" ? ["Einheit", "Unit"] : [GRUPPEN[gruppe].de, GRUPPEN[gruppe].en];
+  const stichwoerter = { de: dazu(st.de, de, gr[0]), en: dazu(st.en, en, gr[1]) };
   const e = { id: id(gruppe, befehl), gruppe, name: { de, en }, befehl, vorschau, stichwoerter, erkl: { de: ed || ERKL[ERKL[art] ? art : gruppe][0], en: ee || ERKL[ERKL[art] ? art : gruppe][1] } };
   if (art === "mathe") { e.einfuegen = "$" + befehl + "$"; e.mathe = true; }
   else if (art === "chemie") { e.befehl = "\\ce{" + befehl + "}"; e.einfuegen = "\\ce{" + befehl + "}"; e.pakete = ["mhchem"]; }
