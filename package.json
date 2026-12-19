@@ -1,6 +1,6 @@
 {
   "name": "texray",
-  "version": "0.15.7",
+  "version": "0.16.0-pre.1",
   "private": true,
   "type": "module",
   "scripts": {
